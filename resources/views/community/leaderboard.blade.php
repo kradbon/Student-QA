@@ -4,8 +4,13 @@
 <div class="mx-auto max-w-6xl">
     <header class="leaderboard-header">
         <div><p class="eyebrow">{{ __('messages.community') }}</p><h1 class="mt-1 text-3xl font-semibold tracking-tight text-slate-950">{{ __('messages.student_rankings') }}</h1><p class="mt-2 max-w-2xl text-sm leading-6 text-slate-600">{{ __('messages.leaderboard_intro') }}</p></div>
-        <span class="leaderboard-period"><span class="leaderboard-period__dot"></span>{{ __('messages.all_time') }}</span>
+        <span class="leaderboard-period"><span class="leaderboard-period__dot"></span>{{ __($period==='all'?'messages.all_time':'apex.'.$period) }}</span>
     </header>
+    <nav class="study-tabs mt-4" aria-label="{{ __('messages.student_leaderboard') }}">
+        @foreach(['all','week','month'] as $range)
+            <a href="{{ route('community.leaderboard',['period'=>$range,'q'=>$search]) }}" @if($range===$period) aria-current="page" @endif>{{ __($range==='all'?'messages.all_time':'apex.'.$range) }}</a>
+        @endforeach
+    </nav>
 
     <section class="mt-8" aria-labelledby="podium-title">
         <div class="mb-5"><p class="eyebrow">{{ __('messages.top_contributors') }}</p><h2 id="podium-title" class="mt-1 text-xl font-semibold text-slate-900">{{ __('messages.top_students') }}</h2></div>
@@ -20,7 +25,7 @@
         @endif
     </section>
 
-    @if(auth()->check() && auth()->user()->isRole('student') && auth()->user()->status === 'active')
+    @if($period==='all' && auth()->check() && auth()->user()->isRole('student') && auth()->user()->status === 'active')
         <section class="my-achievement mt-7" aria-labelledby="my-achievement-title">
             <div class="my-achievement__identity"><span class="my-achievement__icon" aria-hidden="true">✦</span><div><h2 id="my-achievement-title">{{ __('messages.my_achievement') }}</h2><p>{{ __('messages.your_community_position') }}</p></div></div>
             <div class="my-achievement__rank"><span>{{ __('messages.current_rank') }}</span><strong>#{{ $myRank }}</strong></div>
@@ -38,8 +43,8 @@
 
     <section class="mt-9" aria-labelledby="ranking-title">
         <div class="leaderboard-table-heading">
-            <div><p class="eyebrow">{{ __('messages.all_time') }}</p><h2 id="ranking-title" class="mt-1 text-xl font-semibold text-slate-950">{{ __('messages.student_leaderboard') }}</h2></div>
-            <form class="leaderboard-search" method="get" action="{{ route('community.leaderboard') }}"><label class="sr-only" for="leaderboard-search">{{ __('messages.search_students') }}</label><input id="leaderboard-search" type="search" name="q" value="{{ $search }}" placeholder="{{ __('messages.search_students') }}"><button class="btn-secondary min-h-10 px-3 py-2 text-sm" type="submit">{{ __('messages.search') }}</button></form>
+            <div><p class="eyebrow">{{ __($period==='all'?'messages.all_time':'apex.'.$period) }}</p><h2 id="ranking-title" class="mt-1 text-xl font-semibold text-slate-950">{{ __('messages.student_leaderboard') }}</h2></div>
+            <form class="leaderboard-search" method="get" action="{{ route('community.leaderboard') }}"><input type="hidden" name="period" value="{{ $period }}"><label class="sr-only" for="leaderboard-search">{{ __('messages.search_students') }}</label><input id="leaderboard-search" type="search" name="q" value="{{ $search }}" placeholder="{{ __('messages.search_students') }}"><button class="btn-secondary min-h-10 px-3 py-2 text-sm" type="submit">{{ __('messages.search') }}</button></form>
         </div>
         <div id="ranking-table" class="leaderboard-table-wrap">
             <table class="leaderboard-table">

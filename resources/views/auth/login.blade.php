@@ -9,6 +9,7 @@
         <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="remember" class="rounded border-slate-300">{{ __('messages.remember_me') }}</label>
         <button class="btn-primary w-full" type="submit">{{ __('messages.login') }}</button>
     </form>
-    <p class="mt-5 text-sm text-slate-600">{{ __('messages.no_account') }} <a class="font-semibold text-orange-700" href="{{ route('register') }}">{{ __('messages.register') }}</a></p>
+    @if(config('mail.account_delivery'))<a class="study-link mt-4" href="{{ route('password.request') }}">{{ __('apex.forgot') }}</a>@endif
+    @if($registrationOpen)<p class="mt-5 text-sm text-slate-600">{{ __('messages.no_account') }} <a class="font-semibold text-orange-700" href="{{ route('register') }}">{{ __('messages.register') }}</a></p>@endif
 </div>
 @endsection

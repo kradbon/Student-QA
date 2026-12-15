@@ -93,6 +93,7 @@ class PlatformWorkflowTest extends TestCase
         $question = Question::firstOrFail();
         $this->assertSame('pending', $question->status);
         $this->put(route('questions.update', $question), [
+            'revision' => $question->revisionToken(),
             'title' => 'How can I sort a PHP array by its values?',
             'body' => 'I need a practical explanation of sorting an associative array while preserving its keys.',
             'category_id' => $category->id,
@@ -202,7 +203,7 @@ class PlatformWorkflowTest extends TestCase
         $this->actingAs($answerer)->post(route('answers.store', $question), ['body' => 'Use asort to retain array keys while sorting values.'])
             ->assertRedirect();
         $answer = Answer::firstOrFail();
-        $this->put(route('answers.update', $answer), ['body' => 'Use asort to retain the associative keys while sorting values.'])
+        $this->put(route('answers.update', $answer), ['revision' => $answer->revisionToken(), 'body' => 'Use asort to retain the associative keys while sorting values.'])
             ->assertRedirect();
         $this->assertDatabaseHas('answers', ['id' => $answer->id, 'body' => 'Use asort to retain the associative keys while sorting values.']);
         $this->delete(route('answers.destroy', $answer))->assertRedirect();
@@ -243,13 +244,13 @@ class PlatformWorkflowTest extends TestCase
         $moderator = User::factory()->create(['role' => 'moderator']);
         $question = Question::factory()->create(['status' => 'pending']);
 
-        $this->actingAs($moderator)->post(route('moderator.questions.review', [$question, 'approve']))->assertRedirect();
+        $this->actingAs($moderator)->post(route('moderator.questions.review', [$question, 'approve']), ['revision' => $question->fresh()->revisionToken()])->assertRedirect();
         $this->assertDatabaseHas('questions', ['id' => $question->id, 'status' => 'published']);
         $this->assertDatabaseHas('moderation_logs', ['moderator_id' => $moderator->id, 'action' => 'question_approve']);
         $this->assertDatabaseCount('notifications', 1);
 
         $rejected = Question::factory()->create(['status' => 'pending']);
-        $this->post(route('moderator.questions.review', [$rejected, 'reject']))->assertRedirect();
+        $this->post(route('moderator.questions.review', [$rejected, 'reject']), ['revision' => $rejected->fresh()->revisionToken(),'note'=>'Please add details.'])->assertRedirect();
         $this->assertDatabaseHas('questions', ['id' => $rejected->id, 'status' => 'rejected']);
         $this->assertDatabaseHas('moderation_logs', ['moderator_id' => $moderator->id, 'action' => 'question_reject']);
     }
@@ -313,9 +314,9 @@ class PlatformWorkflowTest extends TestCase
         $question = Question::factory()->create(['user_id' => $author->id, 'status' => 'published']);
 
         $this->actingAs($moderator)->get(route('moderator.content'))->assertOk()->assertSee($question->title);
-        $this->post(route('moderator.content.action', [$question, 'hide']), ['note' => 'Policy violation'])->assertRedirect();
+        $this->post(route('moderator.content.action', [$question, 'hide']), ['revision' => $question->fresh()->revisionToken(), 'note' => 'Policy violation'])->assertRedirect();
         $this->assertSame('hidden', $question->fresh()->status);
-        $this->post(route('moderator.content.action', [$question, 'restore']))->assertRedirect();
+        $this->post(route('moderator.content.action', [$question, 'restore']), ['revision' => $question->fresh()->revisionToken()])->assertRedirect();
         $this->assertSame('published', $question->fresh()->status);
         $this->assertDatabaseHas('moderation_logs', ['moderatable_id' => $question->id, 'action' => 'question_hide']);
     }
@@ -330,11 +331,11 @@ class PlatformWorkflowTest extends TestCase
         $this->actingAs($owner)->post(route('answers.accept', $answer))->assertRedirect();
         $this->assertSame(15, $answerer->fresh()->reputation);
 
-        $this->actingAs($moderator)->post(route('moderator.answers.action', [$answer, 'hide']), ['note' => 'Needs review'])->assertRedirect();
+        $this->actingAs($moderator)->post(route('moderator.answers.action', [$answer, 'hide']), ['revision' => $answer->fresh()->revisionToken(), 'note' => 'Needs review'])->assertRedirect();
         $this->assertSame('hidden', $answer->fresh()->status);
         $this->assertNull($question->fresh()->accepted_answer_id);
         $this->assertSame(0, $answerer->fresh()->reputation);
-        $this->post(route('moderator.answers.action', [$answer, 'restore']))->assertRedirect();
+        $this->post(route('moderator.answers.action', [$answer, 'restore']), ['revision' => $answer->fresh()->revisionToken()])->assertRedirect();
         $this->assertSame('published', $answer->fresh()->status);
         $this->assertDatabaseHas('moderation_logs', ['moderatable_id' => $answer->id, 'action' => 'answer_hide']);
     }
@@ -367,7 +368,7 @@ class PlatformWorkflowTest extends TestCase
         $this->actingAs($voter)->post(route('answers.vote', $answer), ['value' => 1])->assertRedirect();
         $this->post(route('reports.store'), ['type' => 'answer', 'id' => $answer->id, 'reason' => 'spam'])->assertRedirect();
         $report = Report::firstOrFail();
-        $this->actingAs($moderator)->post(route('moderator.reports.review', [$report, 'hide']))->assertRedirect();
+        $this->actingAs($moderator)->post(route('moderator.reports.review', [$report, 'hide']), ['revision' => $answer->fresh()->revisionToken()])->assertRedirect();
 
         $this->assertDatabaseHas('answers', ['id' => $answer->id, 'status' => 'hidden']);
         $this->assertSame(0, $answerer->fresh()->reputation);

@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'account_delivery' => env('ACCOUNT_MAIL_ENABLED',false) && in_array(env('MAIL_MAILER','log'), ['smtp','ses','postmark','resend','mailgun'],true),
 
     /*
     |--------------------------------------------------------------------------

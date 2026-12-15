@@ -27,19 +27,17 @@ class LandingController extends Controller
             'communityStats' => [
                 'students' => User::query()->where('role', 'student')->where('status', 'active')->count(),
                 'questions' => Question::query()->whereIn('status', ['published', 'closed'])->count(),
-                'answers' => Answer::query()->where('status', 'published')->count(),
+                'answers' => Answer::query()->where('status', 'published')->whereHas('question', fn ($q) => $q->publiclyVisible())->count(),
                 'categories' => Category::query()->where('is_active', true)->count(),
             ],
-            'recentQuestions' => Question::query()
-                ->with(['author', 'category', 'acceptedAnswer.author'])
-                ->withCount(['answers' => fn ($query) => $query->where('status', 'published')])
-                ->withSum('votes', 'value')
-                ->whereIn('status', ['published', 'closed'])
-                ->latest()
-                ->limit(3)
-                ->get(),
-            'topStudents' => User::query()->where('role', 'student')->where('status', 'active')
-                ->orderByDesc('reputation')->orderBy('name')->orderBy('id')->limit(3)->get(),
+            'recentQuestions' => Question::publiclyVisible()->with(['author', 'category'])
+                ->withCount(['answers' => fn ($q) => $q->where('status', 'published')])
+                ->latest()->orderByDesc('id')->limit(4)->get(),
+            'solved' => Question::publiclyVisible()->solved()->with('acceptedAnswer')
+                ->latest('updated_at')->first(),
+            'topics' => Category::where('is_active', true)
+                ->withCount(['questions' => fn ($q) => $q->publiclyVisible()])
+                ->orderByDesc('questions_count')->orderBy('name')->limit(6)->get(),
         ]);
     }
 }

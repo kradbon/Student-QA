@@ -37,6 +37,13 @@ class ReputationService
 
             $delta = $points - $oldPoints;
             if ($delta !== 0) {
+                DB::table('reputation_changes')->insert([
+                    'transaction_id' => $transaction->id,
+                    'actor_id' => $actor?->id,
+                    'previous_points' => $oldPoints,
+                    'delta' => $delta,
+                    'created_at' => now(),
+                ]);
                 $recipient->newQuery()->whereKey($recipient->id)->increment('reputation', $delta);
                 $recipient->refresh();
             }

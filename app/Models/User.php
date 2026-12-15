@@ -6,13 +6,14 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 #[Fillable(['name', 'email', 'password', 'role', 'status', 'locale', 'avatar_path'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'muted_events'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -24,7 +25,18 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'reputation' => 'integer',
+            'muted_events' => 'array',
         ];
+    }
+
+    public function followedTopics(): BelongsToMany
+    {
+        return $this->belongsToMany(Category::class, 'topic_follows');
+    }
+
+    public function studyItems(): HasMany
+    {
+        return $this->hasMany(StudyItem::class);
     }
 
     public function questions(): HasMany
@@ -50,6 +62,11 @@ class User extends Authenticatable
     public function moderationLogs(): MorphMany
     {
         return $this->morphMany(ModerationLog::class, 'moderatable');
+    }
+
+    public function audit(string $event): void
+    {
+        \Illuminate\Support\Facades\DB::table('account_events')->insert(['user_id'=>$this->id,'event'=>$event,'created_at'=>now()]);
     }
 
     public function isRole(string ...$roles): bool

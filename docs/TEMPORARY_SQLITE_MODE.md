@@ -1,17 +1,8 @@
 # Temporary Railway database mode
 
-Railway currently starts this Laravel app with a local SQLite database while the hosted MySQL service is unavailable. The MySQL connection, migrations, and SQL schema remain in the project. The Railway start command selects SQLite, runs pending migrations and the existing seeder, then starts the web server. Sessions and cache use files, and queued work runs synchronously, so those features do not need MySQL either.
+Railway currently starts this Laravel app with a local SQLite database while the hosted MySQL service is unavailable. The MySQL connection, migrations, and SQL schema remain in the project. The Railway start command selects SQLite, runs pending migrations without demo seeding, then starts the web server. Sessions and cache use files, and queued work runs synchronously, so those features do not need MySQL either.
 
-The existing seeder creates these accounts with the password `password`:
-
-| Role | Email |
-| --- | --- |
-| Student | `student@example.com` |
-| Student | `peer@example.com` |
-| Moderator | `moderator@example.com` |
-| Admin | `admin@example.com` |
-
-All normal app forms, server-side validation, and role-based screens remain available. Registration also creates student accounts. Seeder execution does not clear tables; it creates or updates only its demo records.
+Do not use the tracked SQLite snapshot as a production database. Provision a clean persistent database and audit existing demo accounts, sessions and passwords before any rollout. The local seeder is restricted to local and testing environments. Existing records are preserved.
 
 ## Return to MySQL
 

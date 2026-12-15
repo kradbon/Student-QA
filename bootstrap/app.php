@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureActiveAccount;
+use App\Http\Middleware\ProtectResponses;
 use App\Http\Middleware\RequireRole;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
@@ -15,11 +16,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->trustProxies(at: '*');
-        $middleware->web(append: [SetLocale::class, EnsureActiveAccount::class]);
+        $middleware->trustProxies(at: env('TRUSTED_PROXIES'), headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PORT | Request::HEADER_X_FORWARDED_PROTO);
+        $middleware->web(append: [ProtectResponses::class, SetLocale::class, EnsureActiveAccount::class, \Illuminate\Session\Middleware\AuthenticateSession::class]);
         $middleware->alias(['role' => RequireRole::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->dontFlash(['code', 'token']);
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

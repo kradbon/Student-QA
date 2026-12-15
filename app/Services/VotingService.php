@@ -26,6 +26,14 @@ class VotingService
         }
 
         DB::transaction(function () use ($actor, $target, $value, $owner): void {
+            if ($target instanceof Answer) {
+                $question = Question::lockForUpdate()->findOrFail($target->question_id);
+                $target = $question->answers()->lockForUpdate()->findOrFail($target->id);
+                $target->setRelation('question', $question);
+            } else {
+                $target = Question::lockForUpdate()->findOrFail($target->id);
+            }
+            abort_unless($actor->can('vote', $target), 403);
             $vote = $target->votes()->where('user_id', $actor->id)->lockForUpdate()->first();
             $oldValue = (int) ($vote?->value ?? 0);
             $newValue = $oldValue === $value ? 0 : $value;
@@ -43,7 +51,7 @@ class VotingService
             $this->reputation->setEvent($owner, $key, 'vote', $points, $actor, $target);
 
             if ($newValue !== $oldValue) {
-                $owner->notify(new PlatformNotification(__('messages.vote_notification'),
+                $owner->notify(new PlatformNotification('messages.vote_notification',
                     $target instanceof Answer ? route('questions.show', $target->question_id) : route('questions.show', $target->id),
                     'vote'));
             }

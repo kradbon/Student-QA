@@ -23,7 +23,7 @@ class ProfileController extends Controller
             'locale' => ['required', 'in:tj,ru,en'],
             'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'remove_avatar' => ['sometimes', 'boolean'],
-            'current_password' => ['required_with:password', 'current_password'],
+            'current_password' => [Rule::requiredIf($request->input('email')!==$request->user()->email),'required_with:password', 'current_password'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ]);
 
@@ -40,7 +40,23 @@ class ProfileController extends Controller
             $data['avatar_path'] = null;
         }
 
+        if ($user->email!==$data['email']) {
+            abort_if($user->email_challenge,409);
+            \Illuminate\Support\Facades\Password::deleteToken($user);
+            $user->email_verified_at=null;
+            $user->audit('email_changed');
+        }
+        $user->public_profile=$request->boolean('public_profile');
+        if(!$user->public_profile) {
+            $user->studyItems()->where('share_card',true)->update(['share_card'=>false]);
+        }
+        if(isset($data['password'])){
+            $user->setRememberToken(\Illuminate\Support\Str::random(60));
+            $user->audit('password_changed');
+            \Illuminate\Support\Facades\Password::deleteToken($user);
+        }
         $user->update($data);
+        if(isset($data['password'])) $request->session()->regenerate();
         if ($oldAvatar && $oldAvatar !== $user->avatar_path) {
             Storage::disk('public')->delete($oldAvatar);
         }

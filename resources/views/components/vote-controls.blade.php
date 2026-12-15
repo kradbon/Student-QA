@@ -1,7 +1,7 @@
-@props(['target', 'votes', 'action', 'canVote' => false])
+@props(['target', 'action', 'canVote' => false])
 @php
-    $currentVote = auth()->check() ? (int) ($votes->firstWhere('user_id', auth()->id())?->value ?? 0) : 0;
-    $score = (int) $votes->sum('value');
+    $currentVote = (int) $target->viewer_vote;
+    $score = (int) $target->votes_sum_value;
 @endphp
 <div class="vote-controls" aria-label="{{ __('messages.vote') }}">
     @if($canVote)
@@ -13,7 +13,7 @@
             </button>
         </form>
     @elseif(auth()->guest())
-        <a class="vote-button vote-button--up" href="{{ route('login') }}" aria-label="{{ __('messages.login') }}: {{ __('messages.upvote') }}" title="{{ __('messages.login') }} to vote"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4.5 11.5 5.5-5 5.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="vote-button vote-button--up" href="{{ route('login') }}" aria-label="{{ __('messages.login') }}: {{ __('messages.upvote') }}" title="{{ __('messages.login') }} · {{ __('messages.vote') }}"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4.5 11.5 5.5-5 5.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     @else
         <span class="vote-button vote-button--up is-disabled" title="{{ __('messages.own_vote') }}"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4.5 11.5 5.5-5 5.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     @endif
@@ -27,7 +27,7 @@
             </button>
         </form>
     @elseif(auth()->guest())
-        <a class="vote-button vote-button--down" href="{{ route('login') }}" aria-label="{{ __('messages.login') }}: {{ __('messages.downvote') }}" title="{{ __('messages.login') }} to vote"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4.5 8.5 5.5 5 5.5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="vote-button vote-button--down" href="{{ route('login') }}" aria-label="{{ __('messages.login') }}: {{ __('messages.downvote') }}" title="{{ __('messages.login') }} · {{ __('messages.vote') }}"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4.5 8.5 5.5 5 5.5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     @else
         <span class="vote-button vote-button--down is-disabled" title="{{ __('messages.own_vote') }}"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4.5 8.5 5.5 5 5.5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     @endif

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -44,7 +45,7 @@ class CategoryController extends Controller
 
     public function destroy(Category $category): RedirectResponse
     {
-        if ($category->questions()->exists()) {
+        if ($category->questions()->exists() || DB::table('question_topics')->where('category_id', $category->id)->exists()) {
             return back()->with('error', __('messages.category_in_use'));
         }
         $category->delete();

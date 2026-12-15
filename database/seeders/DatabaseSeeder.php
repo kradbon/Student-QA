@@ -13,6 +13,10 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        if (! app()->environment('local', 'testing')) {
+            throw new \LogicException('Demo data is restricted to local and testing environments.');
+        }
+
         $categories = collect([
             'Барномасозӣ' => 'programming',
             'Математика' => 'mathematics',
@@ -20,7 +24,7 @@ class DatabaseSeeder extends Seeder
             'Забонҳо' => 'languages',
             'Дигар' => 'other',
         ])->mapWithKeys(fn (string $slug, string $name) => [
-            $slug => Category::updateOrCreate(['slug' => $slug], ['name' => $name, 'is_active' => true]),
+            $slug => Category::firstOrCreate(['slug' => $slug], ['name' => $name, 'is_active' => true]),
         ]);
 
         $accounts = [
@@ -31,14 +35,14 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($accounts as $account) {
-            User::updateOrCreate(
+            User::firstOrCreate(
                 ['email' => $account['email']],
                 [...$account, 'status' => 'active', 'locale' => 'ru', 'password' => Hash::make('password')],
             );
         }
 
         $student = User::where('email', 'student@example.com')->firstOrFail();
-        $question = Question::updateOrCreate(
+        $question = Question::firstOrCreate(
             ['title' => 'Чӣ тавр дар PHP массивро аз рӯи арзиш ҷудо кунам?'],
             [
                 'user_id' => $student->id,

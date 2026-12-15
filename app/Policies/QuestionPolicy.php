@@ -38,4 +38,9 @@ class QuestionPolicy
         return $question->status === 'published'
             && ($user->isRole('admin') || ($user->isRole('student') && $question->user_id === $user->id));
     }
+
+    public function history(User $user, Question $question): bool
+    {
+        return $user->isRole('moderator', 'admin') || $question->user_id === $user->id;
+    }
 }

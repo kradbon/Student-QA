@@ -1,118 +1,132 @@
 import './bootstrap';
+import './editor';
 
-document.addEventListener('DOMContentLoaded', () => {
-    const themeToggle = document.querySelector('[data-theme-toggle]');
-    const themeKey = 'student-qa-theme';
-    const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
-
-    const savedTheme = () => {
-        try {
-            const theme = localStorage.getItem(themeKey);
-            return theme === 'dark' || theme === 'light' ? theme : null;
-        } catch {
-            return null;
-        }
-    };
-
-    const applyTheme = (theme, persist = false) => {
-        document.documentElement.dataset.theme = theme;
-        themeToggle?.setAttribute('aria-pressed', String(theme === 'dark'));
-        const themeLabel = theme === 'dark'
-            ? themeToggle?.dataset.themeLabelLight
-            : themeToggle?.dataset.themeLabelDark;
-        if (themeLabel) {
-            themeToggle.setAttribute('aria-label', themeLabel);
-            themeToggle.setAttribute('title', themeLabel);
-        }
-
-        if (persist) {
-            try {
-                localStorage.setItem(themeKey, theme);
-            } catch {
-                // The theme still works for this page when storage is unavailable.
-            }
-        }
-    };
-
-    applyTheme(savedTheme() || (systemTheme.matches ? 'dark' : 'light'));
-    themeToggle?.addEventListener('click', () => {
-        applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', true);
-    });
-    systemTheme.addEventListener?.('change', (event) => {
-        if (!savedTheme()) applyTheme(event.matches ? 'dark' : 'light');
-    });
-    window.addEventListener('storage', (event) => {
-        if (event.key !== themeKey) return;
-        const theme = event.newValue === 'dark' || event.newValue === 'light'
-            ? event.newValue
-            : (systemTheme.matches ? 'dark' : 'light');
-        applyTheme(theme);
-    });
-
-    const languageMenu = document.querySelector('.language-menu');
-    const languageSummary = languageMenu?.querySelector('summary');
-    document.addEventListener('click', (event) => {
-        if (languageMenu?.open && !languageMenu.contains(event.target)) {
-            languageMenu.open = false;
-        }
-    });
-    document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && languageMenu?.open) {
-            languageMenu.open = false;
-            languageSummary?.focus();
-        }
-    });
-
-    const title = document.querySelector('[data-similar-title]');
-    const body = document.querySelector('[data-similar-body]');
-    const results = document.querySelector('[data-similar-results]');
-
-    if (!title || !results) return;
-
-    let timer;
-    const search = async () => {
-        const query = `${title.value} ${body?.value ?? ''}`.trim();
-        if (query.length < 8) {
-            results.replaceChildren();
-            return;
-        }
-
-        try {
-            results.setAttribute('aria-busy', 'true');
-            results.replaceChildren();
-            const loading = document.createElement('p');
-            loading.className = 'text-sm text-slate-500';
-            loading.textContent = results.dataset.loading;
-            results.append(loading);
-            const endpoint = new URL(results.dataset.endpoint, window.location.origin);
-            endpoint.searchParams.set('q', query);
-            const response = await fetch(endpoint, {
-                headers: { Accept: 'application/json' },
-            });
-            const data = await response.json();
-            results.replaceChildren();
-            if (!data.data.length) return;
-
-            const heading = document.createElement('p');
-            heading.className = 'font-semibold';
-            heading.textContent = results.dataset.label;
-            results.append(heading);
-            data.data.forEach((question) => {
-                const link = document.createElement('a');
-                link.className = 'block rounded-xl border border-slate-200 p-3 hover:border-orange-400';
-                link.href = question.url;
-                link.textContent = question.title;
-                results.append(link);
-            });
-        } catch {
-            results.replaceChildren();
-        } finally {
-            results.removeAttribute('aria-busy');
-        }
-    };
-
-    [title, body].filter(Boolean).forEach((field) => field.addEventListener('input', () => {
-        clearTimeout(timer);
-        timer = setTimeout(search, 350);
-    }));
+const root = document.documentElement;
+const main = document.querySelector('main');
+const system = matchMedia('(prefers-color-scheme: dark)');
+const read = key => { try { return localStorage.getItem('student-qa-' + key); } catch { return null; } };
+const save = (key, value) => { try { localStorage.setItem('student-qa-' + key, value); } catch { /* tab only */ } };
+const modes = document.querySelectorAll('[data-mode]');
+const density = document.querySelector('button[data-density]');
+const collapse = document.querySelector('[data-collapse]');
+function theme(mode) {
+    root.dataset.theme = ['light', 'dark'].includes(mode) ? mode : system.matches ? 'dark' : 'light';
+    modes.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === mode)));
+}
+function preferences() {
+    theme(read('theme') || 'system');
+    root.dataset.density = read('density') || 'comfortable';
+    density?.setAttribute('aria-pressed', String(root.dataset.density === 'compact'));
+    root.classList.toggle('collapsed', read('rail') === 'closed');
+    collapse?.setAttribute('aria-expanded', String(!root.classList.contains('collapsed')));
+}
+preferences();
+window.addEventListener('storage', preferences);
+system.addEventListener('change', preferences);
+document.querySelector('[data-appearance]')?.removeAttribute('hidden');
+modes.forEach(button => button.onclick = () => {
+    save('theme', button.dataset.mode);
+    theme(button.dataset.mode);
 });
+if (density) density.onclick = () => {
+    const compact = root.dataset.density !== 'compact';
+    root.dataset.density = compact ? 'compact' : 'comfortable';
+    save('density', root.dataset.density);
+    density.setAttribute('aria-pressed', String(compact));
+};
+if (collapse) {
+    collapse.hidden = false;
+    collapse.onclick = () => {
+        const closed = root.classList.toggle('collapsed');
+        save('rail', closed ? 'closed' : 'open');
+        collapse.setAttribute('aria-expanded', String(!closed));
+    };
+}
+const closeMenus = (target) => document.querySelectorAll('.study-header details[open]').forEach(menu => {
+    if (target && menu.contains(target)) return;
+    menu.open = false;
+    if (!target) menu.querySelector('summary').focus();
+});
+document.addEventListener('click', e => closeMenus(e.target));
+const palette = document.querySelector('[data-palette]');
+const command = document.querySelector('[data-command]');
+if (palette && command) {
+    const field = palette.querySelector('input');
+    const list = palette.querySelector('nav');
+    const destinations = new Map();
+    document.querySelectorAll('.study-header nav a, .study-header > div > a, .study-header details.study-desktop a').forEach(link => {
+        destinations.set(link.href, link.getAttribute('aria-label') || link.textContent.trim());
+    });
+    const filter = () => {
+        list.replaceChildren();
+        for (const [href, label] of destinations) {
+            if (!label.toLocaleLowerCase().includes(field.value.trim().toLocaleLowerCase())) continue;
+            const link = document.createElement('a');
+            link.href = href;
+            link.textContent = label;
+            list.append(link);
+        }
+    };
+    field.oninput = filter;
+    command.hidden = false;
+    command.onclick = () => {
+        closeMenus();
+        field.value = '';
+        filter();
+        palette.showModal();
+        field.focus();
+    };
+    palette.querySelector('[data-close]').onclick = () => palette.close();
+    palette.onclick = e => { if (e.target === palette) palette.close(); };
+    palette.onkeydown = e => {
+        if (!['ArrowUp', 'ArrowDown'].includes(e.key)) return;
+        e.preventDefault();
+        const links = [field, ...list.children];
+        const step = e.key === 'ArrowDown' ? 1 : -1;
+        links[(links.indexOf(document.activeElement) + step + links.length) % links.length].focus();
+    };
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && !palette.open) closeMenus();
+        if (!palette.open && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k'
+            && !e.target.closest('textarea, input, select, [contenteditable]')) {
+            e.preventDefault();
+            command.click();
+        }
+    });
+}
+const reading = document.querySelector('[data-reading]');
+if (reading) {
+    reading.hidden = false;
+    reading.onclick = () => reading.setAttribute('aria-pressed', String(root.classList.toggle('reading')));
+}
+document.querySelectorAll('input[type=password]').forEach(input => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'study-link';
+    button.textContent = main.dataset.showPassword;
+    button.onclick = () => {
+        input.type = input.type === 'password' ? 'text' : 'password';
+        button.textContent = input.type === 'password' ? main.dataset.showPassword : main.dataset.hidePassword;
+    };
+    input.closest('label').after(button);
+});
+document.querySelectorAll('form[data-confirm]').forEach(form => form.onsubmit = () => confirm(form.dataset.confirm));
+if (navigator.clipboard) {
+    const copy = async (button, text) => {
+        const label = button.textContent;
+        try {
+            await navigator.clipboard.writeText(text);
+            button.textContent = main.dataset.copied;
+        } catch { button.textContent = main.dataset.error; }
+        setTimeout(() => button.textContent = label, 2000);
+    };
+    document.querySelectorAll('.post-text pre, [data-permalink]').forEach(node => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'study-link';
+        button.textContent = main.dataset.copy;
+        button.setAttribute('aria-live', 'polite');
+        button.onclick = () => copy(button, node.href || node.textContent);
+        node.after(button);
+    });
+}

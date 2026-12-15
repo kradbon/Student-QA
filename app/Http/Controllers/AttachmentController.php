@@ -14,13 +14,27 @@ class AttachmentController extends Controller
     {
         $this->authorize('view', $attachment->question);
 
-        return Storage::disk($attachment->disk)->download($attachment->path, $attachment->original_name);
+        return $this->download($attachment, 'question-attachments');
     }
 
     public function answer(Request $request, AnswerAttachment $attachment): StreamedResponse
     {
         $this->authorize('view', $attachment->answer->question);
 
-        return Storage::disk($attachment->disk)->download($attachment->path, $attachment->original_name);
+        abort_unless($attachment->answer->status === 'published' || $request->user()->isRole('moderator', 'admin'), 403);
+
+        return $this->download($attachment, 'answer-attachments');
+    }
+
+    private function download(QuestionAttachment|AnswerAttachment $attachment, string $folder): StreamedResponse
+    {
+        abort_unless($attachment->disk === 'local'
+            && preg_match('~^'.$folder.'/[a-zA-Z0-9_-]+\.[a-zA-Z0-9]+$~D', $attachment->path)
+            && Storage::disk('local')->exists($attachment->path), 404);
+
+        return Storage::disk('local')->download($attachment->path, basename(str_replace('\\', '/', $attachment->original_name)), [
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store',
+        ]);
     }
 }

@@ -24,7 +24,7 @@ class ReportController extends Controller
         ]);
 
         $reported = $data['type'] === 'question' ? Question::findOrFail($data['id']) : Answer::findOrFail($data['id']);
-        abort_unless($reported instanceof Question ? $reported->status === 'published' : $reported->status === 'published', 404);
+        abort_unless($reported->status === 'published' && ($reported instanceof Question || $reported->question->status === 'published'), 404);
         abort_unless($reported->user_id !== $request->user()->id, 403);
 
         $report = $reported->reports()->firstOrCreate(
@@ -34,7 +34,7 @@ class ReportController extends Controller
 
         if ($report->wasRecentlyCreated) {
             User::whereIn('role', ['moderator', 'admin'])->where('status', 'active')->each(function (User $moderator): void {
-                $moderator->notify(new PlatformNotification(__('messages.report_notification'), route('moderator.queue'), 'report'));
+                $moderator->notify(new PlatformNotification('messages.report_notification', route('moderator.queue'), 'report'));
             });
         }
 

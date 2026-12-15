@@ -11,10 +11,20 @@
         @case('history')<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2M4 5v4h4"/>@break
         @case('leaderboard')<path d="M4 20h16M6 17v-4h3v4m3 0V7h3v10m3 0v-7h3v7"/><path d="m5 8 4-3 4 1 5-4"/>@break
         @case('tag')<path d="M20 13 13 20a2 2 0 0 1-3 0l-6-6V4h10l6 6a2 2 0 0 1 0 3Z"/><circle cx="8" cy="8" r="1"/>@break
-        @case('settings')<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.1.9-1.1 1.9-1.4-.5a8 8 0 0 1-1.5.9l-.2 1.5h-2.2l-.3-1.5a8 8 0 0 1-1.6-.9l-1.4.5-1.1-1.9 1.1-.9a7 7 0 0 1 0-1.8l-1.1-.9 1.1-1.9 1.4.5a8 8 0 0 1 1.6-.9l.3-1.5h2.2l.2 1.5a8 8 0 0 1 1.5.9l1.4-.5 1.1 1.9-1.1.9a7 7 0 0 1-.1 1.7Z"/>@break
+        @case('settings')<circle cx="12" cy="12" r="3"/><path d="M10 3h4l.6 2.1 2.2 1.3 2.1-.6 2 3.5-1.6 1.5v2.4l1.6 1.5-2 3.5-2.1-.6-2.2 1.3L14 21h-4l-.6-2.1-2.2-1.3-2.1.6-2-3.5 1.6-1.5v-2.4L3.1 9.3l2-3.5 2.1.6 2.2-1.3z"/>@break
         @case('content')<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/>@break
         @case('flag')<path d="M5 21V4m0 1c6-4 8 4 14 0v10c-6 4-8-4-14 0"/>@break
         @case('logout')<path d="M10 17l5-5-5-5M15 12H3M12 3h6a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-6"/>@break
+        @case('network')<circle cx="12" cy="5" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="m10.5 8-4 7m7-7 4 7M8 18h8"/>@break
+        @case('theme')<circle cx="12" cy="12" r="9"/><path fill="currentColor" stroke="none" d="M12 3a9 9 0 0 1 0 18Z"/>@break
+        @case('bookmark')<path d="M5 4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17l-7-5-7 5Z"/>@break
+        @case('search')<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>@break
+        @case('check')<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>@break
+        @case('menu')<path d="M3 6h18M3 12h18M3 18h18"/>@break
+        @case('link')<path d="m9 15 6-6m-5-3 2-2a5.66 5.66 0 0 1 8 8l-2 2M6 10l-2 2a5.66 5.66 0 0 0 8 8l2-2"/>@break
+        @case('arrow')<path d="M4 12h16m-7-7 7 7-7 7"/>@break
+        @case('close')<path d="m6 6 12 12M18 6 6 18"/>@break
+        @case('eye')<path d="M2 12q10-16 20 0-10 16-20 0Z"/><circle cx="12" cy="12" r="3"/>@break
         @default<circle cx="12" cy="12" r="9"/>
     @endswitch
 </svg>

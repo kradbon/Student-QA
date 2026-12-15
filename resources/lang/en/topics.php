@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'atlas' => 'Knowledge atlas',
+    'stale' => 'Open for 30+ days',
+    'preferences' => 'Topic preferences saved.',
+    'follow' => 'Follow topic',
+    'unfollow' => 'Unfollow topic',
+    'followed' => 'Following',
+    'connections' => 'Related subjects',
+    'observed' => 'Counts show shared questions among the latest 100 public posts with multiple subjects. Connections do not imply prerequisites.',
+    'no_links' => 'No public questions connect this subject to another yet.',
+    'additional' => 'Other subjects (up to 3)',
+    'language' => 'Question language',
+    'any' => 'Any language',
+    'unspecified' => 'Unspecified',
+    'since' => 'Posted since',
+    'filters' => 'More filters',
+    'match' => 'Unanswered in subjects you follow',
+    'expert' => 'You have an accepted answer in this subject.',
+    'sort_answers' => 'Answer order',
+    'related' => 'More in this subject',
+    'report' => 'Reports waiting',
+    'rate' => 'Solved share',
+    'definition' => 'All public questions, including closed threads. Solved means a published answer was selected by the author.',
+];

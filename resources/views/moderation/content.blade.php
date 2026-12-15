@@ -20,8 +20,10 @@
                     </div>
                     <form method="post" action="{{ route('moderator.content.action', [$question, $question->status === 'hidden' ? 'restore' : 'hide']) }}" class="w-full max-w-sm space-y-2">
                         @csrf
+                        <input type="hidden" name="revision" value="{{ $question->revisionToken() }}">
                         <label class="sr-only" for="note-{{ $question->id }}">{{ __('messages.action_note_optional') }}</label>
                         <input id="note-{{ $question->id }}" name="note" maxlength="2000" placeholder="{{ __('messages.action_note_optional') }}" class="field w-full">
+                        @if($question->restore_closed)<p class="text-sm">{{ __('revisions.closed') }}</p>@endif
                         <button class="{{ $question->status === 'hidden' ? 'btn-primary' : 'btn-secondary' }} w-full" type="submit">{{ $question->status === 'hidden' ? __('messages.restore_content') : __('messages.hide_content') }}</button>
                     </form>
                 </div>
@@ -44,6 +46,7 @@
                             <p class="mt-2 whitespace-pre-line text-sm leading-6 text-slate-700">{{ Str::limit($answer->body, 600) }}</p>
                         </div>
                         <form method="post" action="{{ route('moderator.answers.action', [$answer, $answer->status === 'hidden' ? 'restore' : 'hide']) }}" class="w-full max-w-sm space-y-2">@csrf
+                            <input type="hidden" name="revision" value="{{ $answer->revisionToken() }}">
                             <label class="sr-only" for="answer-note-{{ $answer->id }}">{{ __('messages.action_note_optional') }}</label><input id="answer-note-{{ $answer->id }}" name="note" maxlength="2000" placeholder="{{ __('messages.action_note_optional') }}" class="field w-full">
                             <button class="{{ $answer->status === 'hidden' ? 'btn-primary' : 'btn-secondary' }} w-full" type="submit">{{ $answer->status === 'hidden' ? __('messages.restore_answer') : __('messages.hide_content') }}</button>
                         </form>

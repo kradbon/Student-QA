@@ -29,7 +29,7 @@ class SimilarQuestionService
                 }
             });
         }
-        $candidates = $query->latest()->limit(100)->get(['id', 'title', 'body']);
+        $candidates = $query->latest()->limit(60)->select('id','title')->selectRaw('substr(body, 1, 1000) as body')->get();
 
         return $candidates->map(function (Question $question) use ($terms, $text): Question {
             $candidateText = Str::lower($question->title.' '.$question->body);
