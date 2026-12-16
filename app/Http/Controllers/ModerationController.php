@@ -8,14 +8,15 @@ use App\Models\Question;
 use App\Models\Report;
 use App\Models\User;
 use App\Notifications\PlatformNotification;
+use App\Services\Participation;
 use App\Services\PostRevisions;
 use App\Services\ReputationService;
 use App\Services\VotingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\View\View;
 use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class ModerationController extends Controller
 {
@@ -31,8 +32,8 @@ class ModerationController extends Controller
     public function queue(): View
     {
         return view('moderation.queue', [
-            'questions' => Question::with(['author', 'category', 'topics','assignee','moderationLogs'=>fn($q)=>$q->latest('id')->limit(3)])->where('status', 'pending')->oldest()->paginate(15, ['*'], 'questions'),
-            'reports' => Report::with(['reporter', 'assignee','moderationLogs'=>fn($q)=>$q->latest('id')->limit(3), 'reportable' => fn ($morph) => $morph->morphWith([
+            'questions' => Question::with(['author', 'category', 'topics', 'assignee', 'moderationLogs' => fn ($q) => $q->latest('id')->limit(3)])->where('status', 'pending')->oldest()->paginate(15, ['*'], 'questions'),
+            'reports' => Report::with(['reporter', 'assignee', 'moderationLogs' => fn ($q) => $q->latest('id')->limit(3), 'reportable' => fn ($morph) => $morph->morphWith([
                 Question::class => ['topics'], Answer::class => ['question'],
             ])])->where('status', 'pending')->oldest()->paginate(15, ['*'], 'reports'),
         ]);
@@ -105,27 +106,27 @@ class ModerationController extends Controller
     public function assign(Request $request, string $type, int $id): RedirectResponse
     {
         $data = $request->validate([
-            'action'=>['required','in:claim,release,escalate'],
-            'case_version'=>['required','integer','min:0'],
-            'note'=>['required_if:action,escalate','nullable','string','max:1000'],
+            'action' => ['required', 'in:claim,release,escalate'],
+            'case_version' => ['required', 'integer', 'min:0'],
+            'note' => ['required_if:action,escalate', 'nullable', 'string', 'max:1000'],
         ]);
-        DB::transaction(function () use ($type,$id,$data,$request) {
+        DB::transaction(function () use ($type, $id, $data, $request) {
             $actor = $request->user();
             $case = ($type === 'question' ? Question::query() : Report::query())->lockForUpdate()->findOrFail($id);
-            $this->checkCase($case,$actor,(int)$data['case_version']);
-            $action=$data['action'];
+            $this->checkCase($case, $actor, (int) $data['case_version']);
+            $action = $data['action'];
             if ($action === 'escalate') {
-                abort_if($case->escalated_at,409);
-                $case->escalated_at=now();
+                abort_if($case->escalated_at, 409);
+                $case->escalated_at = now();
             } elseif ($action === 'release') {
-                abort_unless($case->assigned_to,409);
+                abort_unless($case->assigned_to, 409);
             } else {
-                abort_if($case->assigned_to === $actor->id,409);
+                abort_if($case->assigned_to === $actor->id, 409);
             }
-            $case->assigned_to=$action === 'claim' ? $actor->id : null;
+            $case->assigned_to = $action === 'claim' ? $actor->id : null;
             $case->case_version++;
             $case->save();
-            $case->moderationLogs()->create(['moderator_id'=>$actor->id,'action'=>'case_'.$action,'note'=>$data['note']??null]);
+            $case->moderationLogs()->create(['moderator_id' => $actor->id, 'action' => 'case_'.$action, 'note' => $data['note'] ?? null]);
         });
 
         return back()->with('success', __('messages.moderation_saved'));
@@ -134,56 +135,65 @@ class ModerationController extends Controller
     public function question(Request $request, Question $question, string $decision): RedirectResponse
     {
         abort_unless(in_array($decision, ['approve', 'reject'], true), 404);
-        $data = $request->validate(['note' => [Rule::requiredIf($decision==='reject'), 'nullable', 'string', 'max:2000']]);
-        $this->decide($request->user(),$decision,[$question->id=>[
-            'revision'=>$request->input('revision'),'version'=>$request->integer('case_version')
-        ]],$data['note']??null);
+        $data = $request->validate(['note' => [Rule::requiredIf($decision === 'reject'), 'nullable', 'string', 'max:2000']]);
+        $this->decide($request->user(), $decision, [$question->id => [
+            'revision' => $request->input('revision'), 'version' => $this->caseVersion($request),
+        ]], $data['note'] ?? null);
 
         return back()->with('success', __('messages.moderation_saved'));
     }
 
+    private function caseVersion(Request $request): int
+    {
+        $version = filter_var($request->input('case_version'), FILTER_VALIDATE_INT);
+        abort_if($version === false || $version < 0, 409);
+
+        return $version;
+    }
+
     public function bulk(Request $request): RedirectResponse
     {
-        $data=$request->validate([
-            'confirm'=>['accepted'], 'decision'=>['required','in:approve,reject'],
-            'note'=>['required','string','max:2000'],
-            'selected'=>['required','array','min:1','max:15'],
-            'selected.*'=>['integer','distinct','min:1'],
-            'entries'=>['required','array','max:15'],
-            'entries.*.revision'=>['required','string','size:64'],
-            'entries.*.version'=>['required','integer','min:0'],
+        $data = $request->validate([
+            'confirm' => ['accepted'], 'decision' => ['required', 'in:approve,reject'],
+            'note' => ['required', 'string', 'max:2000'],
+            'selected' => ['required', 'array', 'min:1', 'max:15'],
+            'selected.*' => ['integer', 'distinct', 'min:1'],
+            'entries' => ['required', 'array', 'max:15'],
+            'entries.*.revision' => ['required', 'string', 'size:64'],
+            'entries.*.version' => ['required', 'integer', 'min:0'],
         ]);
-        $entries=collect($data['entries'])->only($data['selected'])->all();
-        abort_unless(count($entries)===count($data['selected']),409);
-        $this->decide($request->user(),$data['decision'],$entries,$data['note']);
+        $entries = collect($data['entries'])->only($data['selected'])->all();
+        abort_unless(count($entries) === count($data['selected']), 409);
+        $this->decide($request->user(), $data['decision'], $entries, $data['note']);
 
-        return back()->with('success',__('messages.moderation_saved'));
+        return back()->with('success', __('messages.moderation_saved'));
     }
 
     private function decide(User $actor, string $decision, array $entries, ?string $note): void
     {
-        ksort($entries,SORT_NUMERIC);
-        $posts=DB::transaction(function () use ($actor,$decision,$entries,$note) {
-            $posts=[];
-            foreach ($entries as $id=>$input) {
-                $post=Question::lockForUpdate()->findOrFail($id);
-                $this->checkCase($post,$actor,(int)$input['version']);
-                PostRevisions::verify($post,$input['revision']);
-                $post->assigned_to=null;
-                $post->escalated_at=null;
+        ksort($entries, SORT_NUMERIC);
+        $posts = DB::transaction(function () use ($actor, $decision, $entries, $note) {
+            $posts = [];
+            foreach ($entries as $id => $input) {
+                $post = Question::lockForUpdate()->findOrFail($id);
+                $this->checkCase($post, $actor, (int) $input['version']);
+                PostRevisions::verify($post, $input['revision']);
+                $post->assigned_to = null;
+                $post->escalated_at = null;
                 $post->case_version++;
-                $post->transitionTo($decision==='approve'?'published':'rejected');
-                $post->moderationLogs()->create(['moderator_id'=>$actor->id,'action'=>'question_'.$decision,'note'=>$note]);
-                $posts[]=$post;
+                $post->transitionTo($decision === 'approve' ? 'published' : 'rejected');
+                $post->moderationLogs()->create(['moderator_id' => $actor->id, 'action' => 'question_'.$decision, 'note' => $note]);
+                $posts[] = $post;
             }
+
             return $posts;
         });
-        foreach($posts as $post){
+        foreach ($posts as $post) {
             $post->author->notify(new PlatformNotification(
                 $decision === 'approve' ? 'messages.question_approved' : 'messages.question_rejected',
                 route('questions.show', $post), 'moderation'));
-            if($decision==='approve') {
-                app(\App\Services\Participation::class)->published($post);
+            if ($decision === 'approve') {
+                app(Participation::class)->published($post);
             }
         }
     }
@@ -195,7 +205,7 @@ class ModerationController extends Controller
         $data = $request->validate(['note' => ['nullable', 'string', 'max:2000']]);
         DB::transaction(function () use ($request, $report, $decision, $data, $reputation, $voting): void {
             $report = Report::lockForUpdate()->findOrFail($report->id);
-            $this->checkCase($report,$request->user(),$request->integer('case_version'));
+            $this->checkCase($report, $request->user(), $this->caseVersion($request));
             $content = $report->reportable;
             if ($content instanceof Answer) {
                 $parent = Question::lockForUpdate()->findOrFail($content->question_id);
@@ -210,6 +220,9 @@ class ModerationController extends Controller
                 $this->changeVisibility($content, $decision, $request->user(), $reputation, $voting);
             }
             $content ??= $report;
+            $report->assigned_to = null;
+            $report->escalated_at = null;
+            $report->case_version++;
             $report->update(['status' => $decision === 'hide' ? 'actioned' : 'dismissed', 'reviewed_by' => $request->user()->id, 'reviewed_at' => now()]);
             $content->moderationLogs()->create([
                 'moderator_id' => $request->user()->id,
@@ -266,7 +279,7 @@ class ModerationController extends Controller
 
     public function users(Request $request): View
     {
-        $users = User::where('status','!=','closed')
+        $users = User::where('status', '!=', 'closed')
             ->whereKeyNot($request->user()->id)
             ->when(! $request->user()->isRole('admin'), fn ($query) => $query->where('role', 'student'))
             ->when($search = trim((string) $request->query('q')), fn ($query) => $query->where(fn ($builder) => $builder->where('name', 'like', '%'.$search.'%')->orWhere('email', 'like', '%'.$search.'%')))
@@ -301,7 +314,7 @@ class ModerationController extends Controller
             $accounts = User::whereKey([$request->user()->id, $user->id])->orderBy('id')->lockForUpdate()->get();
             $actor = $accounts->findOrFail($request->user()->id);
             $user = $accounts->findOrFail($user->id);
-            abort_if($user->status==='closed',409);
+            abort_if($user->status === 'closed', 409);
             abort_unless($actor->status === 'active' && ($actor->isRole('admin') || ($actor->isRole('moderator') && $user->isRole('student'))), 403);
             abort_if($user->status === $status, 409);
             $user->update(['status' => $status]);

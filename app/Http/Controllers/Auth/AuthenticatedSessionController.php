@@ -23,15 +23,17 @@ class AuthenticatedSessionController extends Controller
         ]);
 
         $challenge = null;
-        $signedIn=Auth::attemptWhen([...$credentials,'status'=>'active'],function ($user) use (&$challenge) {
-            if($user->email_challenge){
-                $challenge=$user;
+        $signedIn = Auth::attemptWhen([...$credentials, 'status' => 'active'], function ($user) use (&$challenge) {
+            if ($user->email_challenge) {
+                $challenge = $user;
+
                 return false;
             }
+
             return true;
-        },$request->boolean('remember'));
+        }, $request->boolean('remember'));
         if ($challenge) {
-            return app(RecoveryController::class)->challenge($request,$challenge);
+            return app(RecoveryController::class)->challenge($request, $challenge);
         }
         if (! $signedIn) {
             return back()->withErrors(['email' => __('messages.auth_failed')])->onlyInput('email');
@@ -39,7 +41,7 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->forget('login_challenge');
         $request->session()->regenerate();
-        $request->session()->put('password_hash_web',Auth::guard()->hashPasswordForCookie($request->user()->password));
+        $request->session()->put('password_hash_web', Auth::guard()->hashPasswordForCookie($request->user()->password));
 
         return redirect()->intended(route('dashboard'));
     }

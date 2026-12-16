@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
@@ -14,7 +15,7 @@ class ProtectResponses
     {
         $id = (string) Str::uuid();
         $request->attributes->set('request_id', $id);
-        \Illuminate\Support\Facades\Log::withContext(['request_id'=>$id,'route'=>$request->route()?->getName()]);
+        Log::withContext(['request_id' => $id, 'route' => $request->route()?->getName()]);
         Vite::useCspNonce();
         $response = $next($request);
         $response->headers->set('X-Request-ID', $id);

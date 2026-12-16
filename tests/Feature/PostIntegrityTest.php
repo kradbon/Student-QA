@@ -42,8 +42,8 @@ class PostIntegrityTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => 'moderator']));
         $this->get('/moderator/queue')->assertOk()->assertSee($q->fresh()->revisionToken());
         $url = route('moderator.reports.review', [$report, 'hide']);
-        $this->post($url, ['revision' => $token])->assertConflict();
-        $this->post($url, ['revision' => $q->fresh()->revisionToken()])->assertRedirect();
+        $this->post($url, ['case_version' => 0, 'revision' => $token])->assertConflict();
+        $this->post($url, ['case_version' => 0, 'revision' => $q->fresh()->revisionToken()])->assertRedirect();
         $this->assertSame('actioned', $report->fresh()->status);
         $this->post(route('moderator.content.action', [$q, 'restore']), ['revision' => $q->fresh()->revisionToken()])->assertRedirect();
         $this->assertSame('closed', $q->fresh()->status);
@@ -64,7 +64,7 @@ class PostIntegrityTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => 'moderator']))->get($history)->assertOk()->assertSee($q->title);
         $approve = route('moderator.questions.review', [$q, 'approve']);
         $this->post($approve)->assertConflict();
-        $this->post($approve, ['revision' => $q->fresh()->revisionToken()])->assertRedirect();
+        $this->post($approve, ['case_version' => $q->fresh()->case_version, 'revision' => $q->fresh()->revisionToken()])->assertRedirect();
         $this->assertSame('closed', $q->fresh()->status);
         $this->assertDatabaseCount('post_revisions', 1);
         $this->actingAs($q->author)->delete(route('questions.destroy', $q))->assertRedirect();
@@ -84,7 +84,7 @@ class PostIntegrityTest extends TestCase
         $this->actingAs($q->author)->get($url)->assertForbidden();
         $this->get(route('questions.revisions', $q))->assertDontSee($answer->body);
         $this->actingAs(User::factory()->create(['role' => 'admin']))->get($url)->assertOk()->assertSee($change['body']);
-        $this->post(route('moderator.reports.review', [$report, 'hide']), $change)->assertConflict();
+        $this->post(route('moderator.reports.review', [$report, 'hide']), ['case_version' => 0, ...$change])->assertConflict();
         $this->assertSame('pending', $report->fresh()->status);
         $this->post(route('moderator.answers.action', [$answer, 'hide']))->assertConflict();
         $this->assertSame('published', $answer->fresh()->status);

@@ -20,7 +20,7 @@
     @if($case->moderationLogs->isNotEmpty())
         <details><summary class="study-link">{{ __('messages.moderation_history') }}</summary>
             @foreach($case->moderationLogs as $log)
-                <p class="mt-2 break-words">{{ $log->created_at->diffForHumans() }} · {{ str_starts_with($log->action,'case_') ? __('apex.'.substr($log->action,5)) : $log->action }} · {{ $log->note }}</p>
+                <p class="mt-2 break-words">{{ $log->created_at->diffForHumans() }} · {{ __('messages.action_'.$log->action) }} · {{ $log->note }}</p>
             @endforeach
         </details>
     @endif

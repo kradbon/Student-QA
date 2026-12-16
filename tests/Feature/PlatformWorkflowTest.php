@@ -244,13 +244,13 @@ class PlatformWorkflowTest extends TestCase
         $moderator = User::factory()->create(['role' => 'moderator']);
         $question = Question::factory()->create(['status' => 'pending']);
 
-        $this->actingAs($moderator)->post(route('moderator.questions.review', [$question, 'approve']), ['revision' => $question->fresh()->revisionToken()])->assertRedirect();
+        $this->actingAs($moderator)->post(route('moderator.questions.review', [$question, 'approve']), ['case_version' => 0, 'revision' => $question->fresh()->revisionToken()])->assertRedirect();
         $this->assertDatabaseHas('questions', ['id' => $question->id, 'status' => 'published']);
         $this->assertDatabaseHas('moderation_logs', ['moderator_id' => $moderator->id, 'action' => 'question_approve']);
         $this->assertDatabaseCount('notifications', 1);
 
         $rejected = Question::factory()->create(['status' => 'pending']);
-        $this->post(route('moderator.questions.review', [$rejected, 'reject']), ['revision' => $rejected->fresh()->revisionToken(),'note'=>'Please add details.'])->assertRedirect();
+        $this->post(route('moderator.questions.review', [$rejected, 'reject']), ['case_version' => 0, 'revision' => $rejected->fresh()->revisionToken(), 'note' => 'Please add details.'])->assertRedirect();
         $this->assertDatabaseHas('questions', ['id' => $rejected->id, 'status' => 'rejected']);
         $this->assertDatabaseHas('moderation_logs', ['moderator_id' => $moderator->id, 'action' => 'question_reject']);
     }
@@ -368,7 +368,7 @@ class PlatformWorkflowTest extends TestCase
         $this->actingAs($voter)->post(route('answers.vote', $answer), ['value' => 1])->assertRedirect();
         $this->post(route('reports.store'), ['type' => 'answer', 'id' => $answer->id, 'reason' => 'spam'])->assertRedirect();
         $report = Report::firstOrFail();
-        $this->actingAs($moderator)->post(route('moderator.reports.review', [$report, 'hide']), ['revision' => $answer->fresh()->revisionToken()])->assertRedirect();
+        $this->actingAs($moderator)->post(route('moderator.reports.review', [$report, 'hide']), ['case_version' => 0, 'revision' => $answer->fresh()->revisionToken()])->assertRedirect();
 
         $this->assertDatabaseHas('answers', ['id' => $answer->id, 'status' => 'hidden']);
         $this->assertSame(0, $answerer->fresh()->reputation);

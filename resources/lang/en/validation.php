@@ -17,5 +17,11 @@ return [
     'date_format' => 'Enter a valid date in :format format.',
     'current_password' => 'The current password is incorrect.',
     'image' => 'Upload an image.',
+    'accepted_if' => 'Confirm this action to continue.',
+    'after_or_equal' => 'The end date must be on or after the start date.',
+    'different' => 'Choose different paths.',
+    'required_if' => 'Provide a reason for this action.',
+    'size' => ['string' => 'Refresh the form and try again.'],
+    'prohibited' => 'This field cannot be submitted.',
     'attributes' => ['prompt' => 'practice question', 'solution' => 'practice answer', 'note' => 'note', 'folder' => 'folder', 'position' => 'position', 'language' => 'language', 'content_language' => 'post language', 'topics' => 'subjects', 'steps' => 'steps', 'grade' => 'review', 'q' => 'search', 'name' => 'name', 'email' => 'email', 'password' => 'password', 'title' => 'title', 'body' => 'details', 'category_id' => 'category', 'attachments' => 'attachment', 'locale' => 'language', 'role' => 'role', 'status' => 'status'],
 ];

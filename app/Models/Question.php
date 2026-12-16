@@ -26,6 +26,10 @@ class Question extends Model
 
     public function transitionTo(string $status): void
     {
+        // Invalidate outstanding claim and escalation forms when the author edits the case.
+        if ($status === 'pending') {
+            $this->case_version++;
+        }
         if ($this->status === 'closed') {
             $this->restore_closed = true;
         }

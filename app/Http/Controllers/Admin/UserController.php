@@ -15,7 +15,7 @@ class UserController extends Controller
 {
     public function index(Request $request): View
     {
-        $users = User::where('status','!=','closed')
+        $users = User::where('status', '!=', 'closed')
             ->when($search = trim((string) $request->query('q')), fn ($query) => $query->where(fn ($builder) => $builder->where('name', 'like', '%'.$search.'%')->orWhere('email', 'like', '%'.$search.'%')))
             ->orderBy('role')->orderBy('name')->paginate(25)->withQueryString();
 
@@ -44,7 +44,7 @@ class UserController extends Controller
             $actor = $accounts->findOrFail($request->user()->id);
             abort_unless($actor->status === 'active' && $actor->isRole('admin'), 403);
             $user = $accounts->findOrFail($user->id);
-            abort_if($user->status==='closed',409);
+            abort_if($user->status === 'closed', 409);
             $user->update(collect($data)->except('note')->all());
             if ($user->wasChanged(['role', 'status'])) {
                 $user->moderationLogs()->create([

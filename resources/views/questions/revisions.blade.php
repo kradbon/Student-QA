@@ -2,7 +2,7 @@
 @section('title', __('revisions.title'))
 @section('content')
 <div class="mx-auto max-w-4xl space-y-5">
-    <a class="study-link" href="{{ route('questions.show', $question) }}{{ $answer ? '#answer-'.$answer->id : '' }}">{{ $question->title }}</a>
+    <a class="study-link" href="{{ $answer?->permalink() ?? route('questions.show', $question) }}">{{ $question->title }}</a>
     <h1 class="text-2xl font-semibold">{{ __('revisions.title') }} @if($answer) · {{ __('messages.answers') }} #{{ $answer->id }} @endif</h1>
     @forelse($revisions as $revision)
         <article class="surface space-y-4 p-5">

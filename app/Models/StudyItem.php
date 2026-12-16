@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\DB;
 
 class StudyItem extends Model
 {
@@ -41,7 +42,7 @@ class StudyItem extends Model
     {
         self::where($post instanceof Question ? 'question_id' : 'answer_id', $post->id)
             ->whereNotNull('note')->lockForUpdate()->chunkById(100, function ($items) {
-                \Illuminate\Support\Facades\DB::table('retained_notes')->insert($items->map(fn ($item) => [
+                DB::table('retained_notes')->insert($items->map(fn ($item) => [
                     'user_id' => $item->user_id, 'note' => $item->note, 'created_at' => now(),
                 ])->all());
             });
@@ -49,7 +50,7 @@ class StudyItem extends Model
 
     public function sourceUrl(): string
     {
-        return route('questions.show', [$this->question_id,'answer'=>$this->answer_id]).($this->answer_id ? '#answer-'.$this->answer_id : '');
+        return route('questions.show', [$this->question_id, 'answer' => $this->answer_id]).($this->answer_id ? '#answer-'.$this->answer_id : '');
     }
 
     public function nextInterval(): int

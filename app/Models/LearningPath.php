@@ -4,15 +4,16 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class LearningPath extends Model
 {
-    protected $fillable = ['editor_id', 'name', 'length','previous_id','version','prerequisite_id'];
+    protected $fillable = ['editor_id', 'name', 'length', 'previous_id', 'version', 'prerequisite_id'];
 
-    public function prerequisite(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function prerequisite(): BelongsTo
     {
-        return $this->belongsTo(self::class,'prerequisite_id');
+        return $this->belongsTo(self::class, 'prerequisite_id');
     }
 
     public function steps(): BelongsToMany

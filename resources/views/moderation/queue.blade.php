@@ -61,7 +61,7 @@
                         <div class="flex flex-wrap items-start justify-between gap-4">
                             <div class="min-w-0 flex-1">
                                 <p class="text-xs font-semibold uppercase tracking-wide text-orange-800">{{ __('messages.report_reason') }}: {{ __('messages.reason_'.$report->reason) }} · {{ __('messages.by') }} {{ $report->reporter->name }}</p>
-                                <a class="mt-2 block font-semibold text-slate-950 hover:text-orange-800" href="{{ route('questions.show', $reported instanceof \App\Models\Question ? $reported : $reported->question) }}">{{ $reported->title ?? Str::limit($reported->body, 150) }}</a>
+                                <a class="mt-2 block font-semibold text-slate-950 hover:text-orange-800" href="{{ $reported instanceof \App\Models\Question ? route('questions.show', $reported) : $reported->permalink() }}">{{ $reported->title ?? Str::limit($reported->body, 150) }}</a>
                                 <x-case-actions :case="$report" type="report"/>
                                 @if($report->details)<p class="mt-2 text-sm leading-6 text-slate-600">{{ $report->details }}</p>@endif
                             </div>

@@ -14,6 +14,11 @@ class Answer extends Model
 
     protected $fillable = ['submission_key', 'uses_markdown', 'question_id', 'user_id', 'body', 'status'];
 
+    public function permalink(): string
+    {
+        return route('questions.show', [$this->question_id, 'answer' => $this->id]).'#answer-'.$this->id;
+    }
+
     public function revisionToken(): string
     {
         return hash('sha256', json_encode([

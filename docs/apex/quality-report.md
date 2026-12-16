@@ -1,5 +1,12 @@
 # Quality record
 
+## Third pass on 2026-12-15
+
+- The in-memory SQLite suite passed 77 tests and 678 assertions. InstallationTest covers the first administrator, preserved subjects, the first published question and an incomplete asset build. AccountLifecycleTest, CaseReviewTest, DiscoveryTest and StudyPrivacyTest cover recovery, session changes, conflicting reviews, reporting dates, answer links, alert limits, path replacement, sharing and retention.
+- The isolated MySQL 8.4.3 rehearsal passed the migration round trip, six concurrency scenarios and a restore comparison of all 31 tables. A 500-row search fixture still showed scans for both PHP and the short Cyrillic query. Measure on representative data before scaling.
+- The production build produced 129.29 kB CSS and 7.33 kB JavaScript. Chrome completed 27 captures, including the [weekly podium at 320 px](screens/weekly-mobile.png) and [date-filtered dashboard](screens/analytics.png). The path step succeeded. No browser errors, selected axe violations or tested page overflow remained. Accessibility checks were sampled.
+- Composer validation, Composer lockfile audit, npm audit, Pint on changed PHP, JavaScript syntax checks and the tracked diff check passed. There are 98 routes in the filtered route list. Mail tests used local transports. Hosting persistence, live mail delivery, assistive technology and full file recovery require separate verification.
+
 ## Second pass on 2026-12-15
 
 | Check | Result |

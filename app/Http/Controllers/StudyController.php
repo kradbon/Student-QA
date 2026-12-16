@@ -19,7 +19,7 @@ class StudyController extends Controller
 
         return view('study.library', [
             'folder' => $folder,
-            'retained'=>DB::table('retained_notes')->where('user_id',$request->user()->id)->latest('id')->simplePaginate(10,['*'],'notes'),
+            'retained' => DB::table('retained_notes')->where('user_id', $request->user()->id)->latest('id')->simplePaginate(10, ['*'], 'notes')->withQueryString(),
             'folders' => (clone $items)->whereNotNull('folder')->distinct()->orderBy('folder')->pluck('folder'),
             'due' => (clone $items)->due()->count(),
             'items' => $items->when($folder !== null, fn ($q) => $q->where('folder', $folder))
@@ -52,13 +52,13 @@ class StudyController extends Controller
             'folder' => ['nullable', 'string', 'max:64'],
             'position' => ['sometimes', 'integer', 'min:0', 'max:9999'],
             'note' => ['nullable', 'string', 'max:4000'],
-            'hint'=>['nullable','string','max:500'],
-            'share_card'=>['sometimes','boolean'],
+            'hint' => ['nullable', 'string', 'max:500'],
+            'share_card' => ['sometimes', 'boolean'],
             'prompt' => ['present', 'nullable', 'required_with:solution', 'string', 'max:255'],
             'solution' => ['present', 'nullable', 'required_with:prompt', 'string', 'max:4000'],
         ]);
         $entry->fill($data);
-        $entry->share_card=$request->boolean('share_card') && filled($entry->prompt) && $request->user()->public_profile;
+        $entry->share_card = $request->boolean('share_card') && filled($entry->prompt) && $request->user()->public_profile;
         if ($entry->isDirty(['prompt', 'solution'])) {
             $entry->due_at = $entry->prompt !== null ? now() : null;
             $entry->interval_days = 0;
@@ -71,15 +71,15 @@ class StudyController extends Controller
 
     public function folder(Request $request): RedirectResponse
     {
-        $data=$request->validate(['folder'=>['required','string','max:64'],'name'=>['present','nullable','string','max:64']]);
-        $request->user()->studyItems()->where('folder',$data['folder'])->update(['folder'=>$data['name']]);
+        $data = $request->validate(['folder' => ['required', 'string', 'max:64'], 'name' => ['present', 'nullable', 'string', 'max:64']]);
+        $request->user()->studyItems()->where('folder', $data['folder'])->update(['folder' => $data['name']]);
 
-        return redirect()->route('study.index',['folder'=>$data['name']]);
+        return redirect()->route('study.index', ['folder' => $data['name']]);
     }
 
-    public function forget(Request $request,int $note): RedirectResponse
+    public function forget(Request $request, int $note): RedirectResponse
     {
-        abort_unless(DB::table('retained_notes')->where('user_id',$request->user()->id)->where('id',$note)->delete(),404);
+        abort_unless(DB::table('retained_notes')->where('user_id', $request->user()->id)->where('id', $note)->delete(), 404);
 
         return back();
     }
@@ -123,13 +123,13 @@ class StudyController extends Controller
             $separator = '';
             foreach ($request->user()->studyItems()->available()->lazyById(100) as $item) {
                 echo $separator.json_encode(['source' => $item->sourceUrl(), ...$item->only([
-                    'folder', 'position', 'note','hint','share_card', 'prompt', 'solution', 'due_at', 'reviews',
+                    'folder', 'position', 'note', 'hint', 'share_card', 'prompt', 'solution', 'due_at', 'reviews',
                 ])], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
                 $separator = ',';
             }
-            foreach(DB::table('retained_notes')->where('user_id',$request->user()->id)->lazyById(100) as $note) {
-                echo $separator.json_encode(['source'=>null,'note'=>$note->note],JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE);
-                $separator=',';
+            foreach (DB::table('retained_notes')->where('user_id', $request->user()->id)->lazyById(100) as $note) {
+                echo $separator.json_encode(['source' => null, 'note' => $note->note], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+                $separator = ',';
             }
             echo ']';
         }, 'study-library.json', ['Content-Type' => 'application/json', 'Cache-Control' => 'private, no-store']);

@@ -13,7 +13,7 @@
                     @foreach(['prerequisite_id','previous_id'] as $field)
                         <label>{{ __('apex.'.$field) }}<select class="field w-full" name="{{ $field }}">
                             <option value="">—</option>
-                            @foreach($catalogue as $id=>$name)<option value="{{ $id }}">{{ $name }}</option>@endforeach
+                            @foreach($catalogue as $id=>$name)<option value="{{ $id }}" @selected(old($field) == $id)>{{ $name }}</option>@endforeach
                         </select></label>
                     @endforeach
                     @for($i=0; $i<6; $i++)

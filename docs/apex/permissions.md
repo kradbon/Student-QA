@@ -27,5 +27,11 @@ Run `php artisan route:list --except-vendor -v` for exact verbs, bindings and mi
 | DELETE /answers/{answer}/accept | Student who owns the open question and selected that published answer. |
 | PUT /notifications/preferences | Current account only. Can mute votes, answers and acceptance. Staff and account messages stay enabled. |
 | GET /questions/{question}/revisions and /answers/{answer}/revisions | Post author, moderator or admin. Answer history also requires parent visibility. Owning the question does not grant access to another author's answer history. |
+| GET /ready | Public, no session. Returns readiness and a short release identifier when available. |
+| GET /users/{member} | Active accounts with a public profile. Each displayed card also requires explicit sharing and an available source. |
+| POST /student/onboarding, PATCH /study/folder, DELETE /study/notes/{note} | Students manage their own follows, folders and retained notes. |
+| POST /moderator/cases/{type}/{id}, /moderator/bulk | Staff claim, release or escalate pending cases. Escalated cases require admin review. Bulk approval or rejection requires confirmation and a note. A stale selection rolls back the entire batch. |
+| POST /profile/account | Current password required for export, session revocation, email challenge changes or closure. Only students can close an account and confirmation is required. |
+| /forgot-password, /reset-password, /challenge, /email/verify | Account mail must be configured. Recovery requires an active verified identity. Verification links are signed and tied to the signed-in user. |
 
 Question and answer update forms require the current revision. Pending reviews, report decisions and direct hide/restore actions reject stale or absent tokens with HTTP 409. A report whose source was deleted can only be dismissed using a refreshed queue entry.

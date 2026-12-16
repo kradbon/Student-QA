@@ -32,7 +32,7 @@ return [
 
         'local' => [
             'driver' => 'local',
-            'root' => env('APEX_STORAGE',storage_path('app')).'/private',
+            'root' => env('APEX_STORAGE', storage_path('app')).'/private',
             'serve' => false,
             'throw' => false,
             'report' => false,
@@ -40,7 +40,7 @@ return [
 
         'public' => [
             'driver' => 'local',
-            'root' => env('APEX_STORAGE',storage_path('app')).'/public',
+            'root' => env('APEX_STORAGE', storage_path('app')).'/public',
             'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
             'visibility' => 'public',
             'throw' => false,
@@ -74,7 +74,7 @@ return [
     */
 
     'links' => [
-        public_path('storage') => env('APEX_STORAGE',storage_path('app')).'/public',
+        public_path('storage') => env('APEX_STORAGE', storage_path('app')).'/public',
     ],
 
 ];

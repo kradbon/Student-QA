@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Question;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -21,7 +23,7 @@ class StudentDashboardController extends Controller
         return view('dashboards.student', [
             'gaps' => $gaps->sortByDesc(fn ($gap) => $expertise->contains($gap->category_id)),
             'expertise' => $expertise,
-            'choices' => $user->onboarded_at ? [] : \App\Models\Category::where('is_active',true)->orderBy('name')->get(),
+            'choices' => $user->onboarded_at ? [] : Category::where('is_active', true)->orderBy('name')->get(),
             'questions' => $user->questions()->with('category')->latest()->take(5)->get(),
             'answers' => $user->answers()->whereHas('question', fn ($q) => $q->publiclyVisible())->with('question')->latest()->take(5)->get(),
             'saved' => $user->studyItems()->available()->with('question')->latest('updated_at')->take(3)->get(),
@@ -33,17 +35,17 @@ class StudentDashboardController extends Controller
         ]);
     }
 
-    public function onboard(Request $request): \Illuminate\Http\RedirectResponse
+    public function onboard(Request $request): RedirectResponse
     {
-        $data=$request->validate(['topics'=>['sometimes','array','max:5'],'topics.*'=>['integer','distinct','exists:categories,id,is_active,1']]);
-        $student=$request->user();
-        if(!$request->boolean('skip')){
-            $student->followedTopics()->syncWithoutDetaching($data['topics']??[]);
+        $data = $request->validate(['topics' => ['sometimes', 'array', 'max:5'], 'topics.*' => ['integer', 'distinct', 'exists:categories,id,is_active,1']]);
+        $student = $request->user();
+        if (! $request->boolean('skip')) {
+            $student->followedTopics()->syncWithoutDetaching($data['topics'] ?? []);
         }
-        $student->onboarded_at=now();
+        $student->onboarded_at = now();
         $student->save();
 
-        return back()->with('success',__('topics.preferences'));
+        return back()->with('success', __('topics.preferences'));
     }
 
     public function questions(Request $request): View

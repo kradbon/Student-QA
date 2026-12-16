@@ -15,8 +15,8 @@ class PathController extends Controller
 {
     public function index(Request $request): View
     {
-        $paths = LearningPath::available()->with(['prerequisite'=>fn($query)=>$query->available(), 'steps' => fn ($q) => $q->publiclyVisible()->solved()->select('questions.id', 'questions.title')])
-            ->when($request->integer('focus'),fn($q,$id)=>$q->whereKey($id))->latest('id')->paginate(8);
+        $paths = LearningPath::available()->with(['prerequisite' => fn ($query) => $query->available(), 'steps' => fn ($q) => $q->publiclyVisible()->solved()->select('questions.id', 'questions.title')])
+            ->when($request->integer('focus'), fn ($q, $id) => $q->whereKey($id))->latest('id')->paginate(8);
         $progress = $request->user()?->isRole('student')
             ? DB::table('path_progress')->where('user_id', $request->user()->id)->whereIn('learning_path_id', $paths->pluck('id'))->pluck('completed', 'learning_path_id')
             : collect();
@@ -24,16 +24,16 @@ class PathController extends Controller
             ? Question::publiclyVisible()->solved()->latest('updated_at')->limit(100)->pluck('title', 'id')
             : collect();
 
-        $catalogue=$request->user()?->isRole('moderator','admin') ? LearningPath::available()->latest('id')->limit(100)->pluck('name','id') : [];
+        $catalogue = $request->user()?->isRole('moderator', 'admin') ? LearningPath::available()->latest('id')->limit(100)->pluck('name', 'id') : [];
 
-        return view('community.paths', compact('paths', 'progress', 'choices','catalogue'));
+        return view('community.paths', compact('paths', 'progress', 'choices', 'catalogue'));
     }
 
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'previous_id'=>['nullable','integer','min:1','different:prerequisite_id'],
-            'prerequisite_id'=>['nullable','integer','min:1'],
+            'previous_id' => ['nullable', 'integer', 'min:1', 'different:prerequisite_id'],
+            'prerequisite_id' => ['nullable', 'integer', 'min:1'],
             'name' => ['required', 'string', 'max:120'],
             'steps' => ['required', 'array', 'min:2', 'max:6'],
             'steps.*' => ['nullable', 'integer', 'min:1', 'distinct'],
@@ -43,17 +43,17 @@ class PathController extends Controller
             if (count($ids) < 2 || Question::publiclyVisible()->solved()->whereKey($ids)->orderBy('id')->lockForUpdate()->get()->count() !== count($ids)) {
                 throw ValidationException::withMessages(['steps' => __('paths.steps')]);
             }
-            $previous=null;
-            if ($data['previous_id']??null) {
-                $previous=LearningPath::available()->lockForUpdate()->findOrFail($data['previous_id']);
-                $previous->archived_at=now();
+            $previous = null;
+            if ($data['previous_id'] ?? null) {
+                $previous = LearningPath::available()->lockForUpdate()->findOrFail($data['previous_id']);
+                $previous->archived_at = now();
                 $previous->save();
             }
-            if($data['prerequisite_id']??null){
+            if ($data['prerequisite_id'] ?? null) {
                 LearningPath::available()->lockForUpdate()->findOrFail($data['prerequisite_id']);
             }
-            $path = LearningPath::create(['previous_id'=>$previous?->id,'version'=>($previous?->version??0)+1,
-                'prerequisite_id'=>$data['prerequisite_id']??null,'editor_id' => $request->user()->id, 'name' => $data['name'], 'length' => count($ids)]);
+            $path = LearningPath::create(['previous_id' => $previous?->id, 'version' => ($previous?->version ?? 0) + 1,
+                'prerequisite_id' => $data['prerequisite_id'] ?? null, 'editor_id' => $request->user()->id, 'name' => $data['name'], 'length' => count($ids)]);
             foreach ($ids as $index => $id) {
                 $path->steps()->attach($id, ['position' => $index + 1]);
             }

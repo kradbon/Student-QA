@@ -123,7 +123,7 @@ class BoundaryTest extends TestCase
         $revision = $post->revisionToken();
         $post->update(['body' => 'Different content submitted for review.']);
         $moderator = User::factory()->create(['role' => 'moderator']);
-        $this->actingAs($moderator)->post(route('moderator.questions.review', [$post, 'approve']), compact('revision'))->assertStatus(409);
+        $this->actingAs($moderator)->post(route('moderator.questions.review', [$post, 'approve']), ['case_version' => 0, 'revision' => $revision])->assertStatus(409);
         $this->assertSame('pending', $post->fresh()->status);
     }
 
@@ -137,7 +137,7 @@ class BoundaryTest extends TestCase
 
     public function test_new_translation_catalogues_have_the_same_nonempty_keys(): void
     {
-        foreach (['study', 'paths', 'topics', 'errors', 'revisions','apex'] as $catalogue) {
+        foreach (['study', 'paths', 'topics', 'errors', 'revisions', 'apex', 'validation'] as $catalogue) {
             $english = require resource_path("lang/en/$catalogue.php");
             foreach (['ru', 'tj'] as $locale) {
                 $messages = require resource_path("lang/$locale/$catalogue.php");

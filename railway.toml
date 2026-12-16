@@ -5,4 +5,3 @@ buildCommand = 'npm run build'
 startCommand = 'sh scripts/railway-start.sh'
 healthcheckPath = "/ready"
 healthcheckTimeout = 120
-

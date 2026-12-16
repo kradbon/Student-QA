@@ -1,0 +1,76 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Category;
+use App\Models\Question;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class InstallationTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_first_launch_creates_only_subjects_and_preserves_customizations_on_restart(): void
+    {
+        $this->artisan('apex:initialize')->expectsOutputToContain('No active administrator')->assertSuccessful();
+        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseCount('questions', 0);
+        $this->assertSame(5, Category::where('is_active', true)->count());
+        $subject = Category::where('slug', 'programming')->sole();
+        $subject->update(['name' => 'Computer science']);
+        $this->artisan('apex:admin')
+            ->expectsQuestion('New administrator email', 'operator@example.test')
+            ->expectsQuestion('New administrator password (at least 16 characters)', 'installation-test-password')
+            ->assertSuccessful();
+        $admin = User::sole();
+        $this->assertTrue($admin->isRole('admin'));
+        $this->assertDatabaseHas('account_events', ['user_id' => $admin->id, 'event' => 'admin_created']);
+        $this->artisan('apex:initialize')->doesntExpectOutputToContain('No active administrator')->assertSuccessful();
+        $this->assertDatabaseCount('categories', 5);
+        $this->get('/')->assertOk()->assertSee('Computer science');
+
+        $this->post('/register', [
+            'name' => 'First student', 'email' => 'first@example.test',
+            'password' => 'test-password', 'password_confirmation' => 'test-password',
+        ])->assertRedirect('/dashboard');
+        $this->post('/questions', [
+            'category_id' => $subject->id, 'title' => 'How does a queue work?',
+            'body' => 'Which item leaves the queue first?',
+        ])->assertSessionHasNoErrors();
+        $question = Question::sole();
+        $this->assertSame('pending', $question->status);
+        $this->post('/logout');
+        $this->get('/questions')->assertDontSee($question->title);
+        $this->post('/login', ['email' => $admin->email, 'password' => 'installation-test-password'])->assertRedirect('/dashboard');
+        $this->post("/moderator/questions/$question->id/approve", [
+            'case_version' => $question->case_version, 'revision' => $question->revisionToken(),
+        ])->assertRedirect()->assertSessionHasNoErrors();
+        $this->post('/logout');
+        $this->get('/')->assertOk()->assertSee($question->title);
+    }
+
+    public function test_production_readiness_requires_built_entry_files_and_private_storage(): void
+    {
+        $site = Storage::fake('installation');
+        $this->app->usePublicPath($site->path(''));
+        $this->app['env'] = 'production';
+        config(['app.release' => str_repeat('a', 40), 'filesystems.disks.local.root' => $site->path('')]);
+        $site->put('build/manifest.json', json_encode([
+            'resources/css/app.css' => ['file' => 'assets/test.css'],
+            'resources/js/app.js' => ['file' => 'assets/test.js'],
+        ]));
+        $site->put('build/assets/test.css', 'body {}');
+        $this->getJson('/ready')->assertStatus(503)->assertJsonPath('ready', false);
+        $site->put('build/assets/test.js', 'void 0');
+        $this->getJson('/ready')->assertOk()->assertExactJson(['ready' => true, 'revision' => 'aaaaaaaaaaaa'])
+            ->assertHeaderMissing('Set-Cookie');
+        $site->put('hot', 'http://localhost:5173');
+        $this->getJson('/ready')->assertStatus(503);
+        $site->delete('hot');
+        config(['app.release' => 'private deployment information', 'filesystems.disks.local.root' => $site->path('missing')]);
+        $this->getJson('/ready')->assertStatus(503)->assertExactJson(['ready' => false, 'revision' => null]);
+    }
+}

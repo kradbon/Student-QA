@@ -217,28 +217,27 @@ html[data-theme="dark"] {
     @media (max-width: 767px) {
         .leaderboard-header, .leaderboard-table-heading { align-items: flex-start; flex-direction: column; }
         .leaderboard-period { align-self: flex-start; }
-        .podium-grid { grid-template-columns: 1fr; gap: .65rem; padding-top: .75rem; }
+        .podium-grid { grid-template-columns: minmax(0, 1fr); gap: .65rem; padding-top: .75rem; }
         .podium-card--silver, .podium-card--first, .podium-card--bronze { grid-column: auto; }
-        .podium-card, .podium-card--first { min-height: 0; min-height: 6.25rem; flex-direction: row; justify-content: flex-start; gap: .8rem; padding: .9rem 1rem .9rem 3.3rem; text-align: left; }
+        .podium-card, .podium-card--first { min-height: 6.25rem; display: grid; grid-template-columns: 3rem minmax(0, 1fr); justify-items: start; gap: .3rem .8rem; padding: .9rem 1rem .9rem 3.3rem; text-align: left; }
         .podium-card--first { order: -1; }
         .podium-card__rank { top: 50%; left: .8rem; display: grid; transform: translateY(-50%); }
-        .podium-card__avatar { width: 3rem; height: 3rem; font-size: 1rem; }
-        .podium-card__name { flex: 1; }
-        .podium-card__points { margin: 0; font-size: 1rem; text-align: right; }
-        .podium-card__points span { display: block; }
+        .podium-card__avatar { grid-row: 1 / span 3; width: 3rem; height: 3rem; font-size: 1rem; }
+        .podium-card__name { min-width: 0; }
+        .podium-card__points { margin: 0; font-size: 1rem; }
         .my-achievement { flex-wrap: wrap; gap: 1rem; padding: 1rem; }
         .my-achievement__identity { min-width: 100%; }
         .reputation-progress { flex-basis: 100%; }
         .my-achievement__link { margin-left: auto; }
         .leaderboard-search { width: 100%; }
-        .leaderboard-search input { width: 100%; flex: 1; }
+        .leaderboard-search input { width: 100%; min-width: 0; flex: 1; }
         .leaderboard-table-wrap { display: none; }
-        .leaderboard-mobile-list { display: grid; gap: .65rem; }
+        .leaderboard-mobile-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem; }
         .leaderboard-mobile-card { border: 1px solid #e2e8f0; border-radius: .9rem; background: #fff; padding: .85rem; }
         .leaderboard-mobile-card .medal-icon { width: 1.9rem; height: 1.9rem; }
         .leaderboard-mobile-card__top { display: flex; align-items: center; gap: .55rem; }
         .leaderboard-mobile-card__top .leaderboard-student__name { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .leaderboard-mobile-card__meta { display: flex; justify-content: space-between; margin: .7rem 0 0 2.45rem; }
+        .leaderboard-mobile-card__meta { display: flex; flex-wrap: wrap; gap: .35rem; justify-content: space-between; margin: .7rem 0 0 2.45rem; }
     }
     @media (prefers-reduced-motion: reduce) { .podium-card { transition: none; } }
     @media (max-width: 639px) {

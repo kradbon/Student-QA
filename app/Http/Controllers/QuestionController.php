@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\SaveQuestionRequest;
+use App\Models\Answer;
 use App\Models\Category;
 use App\Models\Question;
+use App\Models\StudyItem;
 use App\Services\PlatformSettingsService;
 use App\Services\PostAttachments;
 use App\Services\PostMarkup;
@@ -132,7 +134,7 @@ class QuestionController extends Controller
             ->with(['author', 'attachments'])->withSum(['votes', 'votes as viewer_vote' => $mine], 'value');
         if (! $newest) {
             $query->orderByRaw('CASE WHEN answers.id = ? THEN 0 ELSE 1 END', [$question->accepted_answer_id])
-                ->orderByRaw('COALESCE((select sum(value) from votes where votable_type = ? and votable_id = answers.id), 0) DESC', [\App\Models\Answer::class]);
+                ->orderByRaw('COALESCE((select sum(value) from votes where votable_type = ? and votable_id = answers.id), 0) DESC', [Answer::class]);
         }
         $query->orderByDesc('answers.id');
         $page = max(1, request()->integer('page', 1));
@@ -201,7 +203,7 @@ class QuestionController extends Controller
             foreach ($question->answers()->with('author')->get() as $answer) {
                 $voting->removeVotes($answer);
             }
-            \App\Models\StudyItem::retainNotes($question);
+            StudyItem::retainNotes($question);
             PostAttachments::onDelete($question);
             $question->delete();
         });

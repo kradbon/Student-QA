@@ -118,38 +118,38 @@ check($question->votes()->count() === 2 && $question->author->fresh()->reputatio
     && DB::table('reputation_changes')->count() === 4 && DB::table('reputation_changes')->sum('delta') == 20, 'Vote history mismatch.');
 
 [$a, $b] = User::factory()->count(2)->create(['role' => 'admin']);
-$review = fn ($user, $decision) => [$user->id, 'POST', "/moderator/questions/$pending->id/$decision", ['revision' => $pending->revisionToken(),'note'=>'Reviewed']];
+$review = fn ($user, $decision) => [$user->id, 'POST', "/moderator/questions/$pending->id/$decision", ['case_version' => $pending->case_version, 'revision' => $pending->revisionToken(), 'note' => 'Reviewed']];
 race('Approve versus reject', $pending, [$review($a, 'approve'), $review($b, 'reject')], [302, 409]);
 check(in_array($pending->fresh()->status, ['published', 'rejected'], true) && $pending->moderationLogs()->count() === 1
     && $pending->author->notifications()->count() === 1, 'Duplicate or missing decision.');
 
-$case=Question::factory()->create(['status'=>'pending']);
-$claim=fn($actor)=>[$actor->id,'POST',"/moderator/cases/question/$case->id",['case_version'=>0,'action'=>'claim']];
-race('Concurrent case claims',$case,[$claim($a),$claim($b)],[302,409]);
-check($case->fresh()->case_version===1 && $case->moderationLogs()->count()===1,'Duplicate claim');
+$case = Question::factory()->create(['status' => 'pending']);
+$claim = fn ($actor) => [$actor->id, 'POST', "/moderator/cases/question/$case->id", ['case_version' => 0, 'action' => 'claim']];
+race('Concurrent case claims', $case, [$claim($a), $claim($b)], [302, 409]);
+check($case->fresh()->case_version === 1 && $case->moderationLogs()->count() === 1, 'Duplicate claim');
 
 $demote = fn ($actor, $target) => [$actor->id, 'PATCH', "/admin/users/$target->id", ['role' => 'student', 'status' => 'active']];
 race('Mutual administrator demotion', $a, [$demote($a, $b), $demote($b, $a)], [302, 403]);
 check(User::where('role', 'admin')->where('status', 'active')->count() === 1
     && DB::table('moderation_logs')->where('action', 'admin_account_update')->count() === 1, 'Last administrator invariant failed.');
-$admin=User::where('role','admin')->sole();
-foreach(['/admin','/leaderboard?period=week',"/questions/$question->id?answer=$answer->id",'/moderator/queue'] as $url){
-    $worker=new Process([PHP_BINARY,__FILE__,json_encode([$admin->id,'GET',$url,[]],JSON_THROW_ON_ERROR)]);
+$admin = User::where('role', 'admin')->sole();
+foreach (['/admin', '/leaderboard?period=week', "/questions/$question->id?answer=$answer->id", '/moderator/queue'] as $url) {
+    $worker = new Process([PHP_BINARY, __FILE__, json_encode([$admin->id, 'GET', $url, []], JSON_THROW_ON_ERROR)]);
     $worker->mustRun();
-    check(trim($worker->getOutput())==='200',$url.' '.$worker->getErrorOutput());
+    check(trim($worker->getOutput()) === '200', $url.' '.$worker->getErrorOutput());
 }
-$rows=[];
-for($i=0;$i<500;$i++){
-    $rows[]=['user_id'=>$first->id,'category_id'=>$question->category_id,'status'=>'published','title'=>"Search fixture $i",'body'=>'Алгоритм ҷустуҷӯ PHP'];
+$rows = [];
+for ($i = 0; $i < 500; $i++) {
+    $rows[] = ['user_id' => $first->id, 'category_id' => $question->category_id, 'status' => 'published', 'title' => "Search fixture $i", 'body' => 'Алгоритм ҷустуҷӯ PHP'];
 }
 DB::table('questions')->insert($rows);
-foreach(['PHP','ҷу'] as $term){
-    $search=app(QuestionSearch::class)->query($term)->limit(12);
-    $plan=DB::select('EXPLAIN '.$search->toSql(),$search->getBindings());
-    $start=hrtime(true);
-    for($run=0;$run<5;$run++){
-        check($search->get()->count()===12,'Search failed');
+foreach (['PHP', 'ҷу'] as $term) {
+    $search = app(QuestionSearch::class)->query($term)->limit(12);
+    $plan = DB::select('EXPLAIN '.$search->toSql(), $search->getBindings());
+    $start = hrtime(true);
+    for ($run = 0; $run < 5; $run++) {
+        check($search->get()->count() === 12, 'Search failed');
     }
-    echo $term.' mean '.round((hrtime(true)-$start)/5000000,2).' ms, access '.implode(',',array_column($plan,'type')).PHP_EOL;
+    echo $term.' mean '.round((hrtime(true) - $start) / 5000000, 2).' ms, access '.implode(',', array_column($plan, 'type')).PHP_EOL;
 }
 echo "Scenarios passed.\n";

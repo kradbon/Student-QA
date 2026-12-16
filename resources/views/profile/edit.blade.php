@@ -17,6 +17,7 @@
         <form method="post" action="{{ route('verification.send') }}">@csrf<button class="study-link">{{ __('apex.verify') }}</button></form>
     @endif
     <form method="post" action="{{ route('account.manage') }}" class="study-form">@csrf
+        <input type="hidden" autocomplete="username" name="username" value="{{ auth()->user()->email }}">
         <label>{{ __('messages.current_password') }}<input type="password" autocomplete="current-password" name="current_password" required></label>
         <div class="flex flex-wrap gap-3">
             <button name="action" value="sessions" class="btn-secondary">{{ __('apex.sessions') }}</button>

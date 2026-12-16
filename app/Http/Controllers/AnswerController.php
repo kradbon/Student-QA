@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Answer;
 use App\Models\Question;
+use App\Models\StudyItem;
 use App\Notifications\PlatformNotification;
+use App\Services\Participation;
 use App\Services\PlatformSettingsService;
 use App\Services\PostAttachments;
 use App\Services\PostRevisions;
@@ -46,11 +48,11 @@ class AnswerController extends Controller
         });
 
         if ($answer->wasRecentlyCreated) {
-            app(\App\Services\Participation::class)->mentions($answer);
-            $question->author->notify(new PlatformNotification('messages.answer_notification', route('questions.show', $question).'#answer-'.$answer->id, 'answer'));
+            app(Participation::class)->mentions($answer);
+            $question->author->notify(new PlatformNotification('messages.answer_notification', $answer->permalink(), 'answer'));
         }
 
-        return redirect()->route('questions.show', [$question,'answer'=>$answer->id])->with('success', __('messages.answer_submitted'))->with('clear_draft', 'answer-'.$question->id)->withFragment('answer-'.$answer->id);
+        return redirect($answer->permalink())->with('success', __('messages.answer_submitted'))->with('clear_draft', 'answer-'.$question->id);
     }
 
     public function update(Request $request, Answer $answer): RedirectResponse
@@ -86,7 +88,7 @@ class AnswerController extends Controller
                 $reputation->setEvent($answer->author, 'accepted:answer:'.$answer->id, 'accepted_answer', 0, $question->author, $answer);
             }
             $voting->removeVotes($answer);
-            \App\Models\StudyItem::retainNotes($answer);
+            StudyItem::retainNotes($answer);
             PostAttachments::onDelete($answer);
             $answer->delete();
         });
@@ -117,7 +119,7 @@ class AnswerController extends Controller
         });
 
         if ($changed) {
-            $answer->author->notify(new PlatformNotification('messages.accepted_notification', route('questions.show', $question).'#answer-'.$answer->id, 'accepted_answer'));
+            $answer->author->notify(new PlatformNotification('messages.accepted_notification', $answer->permalink(), 'accepted_answer'));
         }
 
         return back()->with('success', __('messages.answer_accepted'));

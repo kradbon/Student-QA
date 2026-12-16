@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 
 #[Fillable(['name', 'email', 'password', 'role', 'status', 'locale', 'avatar_path'])]
 #[Hidden(['password', 'remember_token', 'muted_events'])]
@@ -66,7 +67,7 @@ class User extends Authenticatable
 
     public function audit(string $event): void
     {
-        \Illuminate\Support\Facades\DB::table('account_events')->insert(['user_id'=>$this->id,'event'=>$event,'created_at'=>now()]);
+        DB::table('account_events')->insert(['user_id' => $this->id, 'event' => $event, 'created_at' => now()]);
     }
 
     public function isRole(string ...$roles): bool

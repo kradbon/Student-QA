@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 const output = resolve('docs/apex/screens');
 mkdirSync(output, {recursive: true});
 assert(!existsSync('bootstrap/cache/config.php') && !existsSync('public/hot'), 'Clear cached config and stop Vite dev server first.');
+mkdirSync(resolve('storage/framework/testing'), {recursive: true});
 const root = mkdtempSync(resolve('storage/framework/testing/review-'));
 const db = join(root, 'review.sqlite');
 writeFileSync(db, '', {flag: 'wx'});
@@ -25,13 +26,19 @@ execFileSync('php', ['tests/Browser/fixtures.php'], {env, stdio:'inherit'});
 const server = spawn('php', ['-S',host,resolve('vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php')],
     {cwd:resolve('public'),env,stdio:['ignore','pipe','pipe']});
 server.stdout.resume();
-server.stderr.resume();
+if (process.env.REVIEW_TRACE) server.stderr.pipe(process.stderr);
+else server.stderr.resume();
 let browser;
 try {
     browser = await puppeteer.launch({executablePath:process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
     await pause(250);
     assert.equal(server.exitCode, null);
     const page = await browser.newPage();
+    if (process.env.REVIEW_TRACE) {
+        page.on('request', req => console.log(req.method(), req.url()));
+        page.on('response', res => console.log(res.status(), res.url()));
+        page.on('console', msg => console.log(msg.text()));
+    }
     page.setDefaultNavigationTimeout(15000);
     const issues = [];
     page.on('requestfailed', request => { if (request.failure()?.errorText !== 'net::ERR_ABORTED') issues.push(new URL(request.url()).pathname); });
@@ -56,15 +63,35 @@ try {
         console.log(name, JSON.stringify(violations));
     };
 
-    const clickThrough = async selector => {
-        await Promise.all([page.waitForNavigation({waitUntil:'load'}), page.click(selector)]);
+    const activate = async selector => {
+        await page.waitForSelector(selector, {visible:true, timeout:4000});
+        await page.focus(selector);
+        assert(await page.$eval(selector, el => document.activeElement === el), selector);
+        await page.$eval(selector, el => el.click());
+    };
+    const submit = async selector => {
+        await Promise.all([page.waitForNavigation({waitUntil:'load'}), activate(selector)]);
         assert(await page.$('main'), selector);
+    };
+    const fill = async (selector, value) => {
+        await page.waitForSelector(selector, {visible:true, timeout:4000});
+        await page.$eval(selector, (el, text) => {
+            el.focus();
+            el.value = text;
+            el.dispatchEvent(new Event('input', {bubbles:true}));
+        }, value);
+        assert.equal(await page.$eval(selector, el => el.value), value);
     };
     const scanWidths = async path => {
         for (const width of [320,375,390,768,1024,1280,1440,1920]) {
             await page.setViewport({width,height:850});
             const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-            if (extra > 1) issues.push([path,width,'overflow',extra]);
+            if (extra > 1) {
+                const elements = await page.evaluate(() => [...document.querySelectorAll('main *')]
+                    .filter(el => el.getBoundingClientRect().right > innerWidth + 1)
+                    .slice(0, 5).map(el => el.tagName + '.' + el.getAttribute('class')));
+                issues.push([path,width,'overflow',extra,elements]);
+            }
         }
     };
     await go('/');
@@ -84,8 +111,8 @@ try {
     assert(await page.$('dialog nav a:focus'));
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => !document.querySelector('dialog').open);
-    await page.click('[data-appearance] summary');
-    await page.click('[data-mode=light]');
+    await activate('[data-appearance] summary');
+    await activate('[data-mode=light]');
     await page.keyboard.press('Escape');
     await go('/questions');
     await capture('feed');
@@ -97,73 +124,77 @@ try {
     await capture('login',390);
     await page.type('[name=email]', 'student@example.com');
     await page.type('[name=password]', 'password');
-    await clickThrough('main button[type=submit]');
+    await Promise.all([page.waitForNavigation({waitUntil:'load'}), page.click('main button[type=submit]')]);
     assert(page.url().endsWith('/student/dashboard'));
     await capture('workspace');
     await go('/atlas?topic=1');
     await capture('atlas');
     await scanWidths('atlas');
     await page.setViewport({width:1280,height:850});
-    await clickThrough('form[action*="/follow"] button');
+    await submit('form[action*="/follow"] button');
+    assert(await page.$('form[action*="/follow"] input[value=DELETE]'));
     await go('/paths');
     await capture('paths');
-    await clickThrough('button[name=completed]');
+    await submit('button[name=completed]');
+    assert(await page.$('button[name=completed][value="2"]'));
     await go('/notifications');
-    await page.click('main details summary');
+    await activate('main details summary');
     await capture('notifications',390);
     await go('/profile');
     await capture('profile',390);
     await scanWidths('profile');
     await go('/leaderboard?period=week');
     await capture('weekly');
+    await capture('weekly-mobile',320);
     await scanWidths('weekly');
     await page.setViewport({width:390,height:850});
     await go('/questions/1');
     await capture('thread');
-    await page.click('[data-reading]');
+    await activate('[data-reading]');
     assert(await page.$('html.reading'));
-    await page.click('[data-reading]');
+    await activate('[data-reading]');
     await scanWidths('thread');
     await page.setViewport({width:1280,height:850});
-    await clickThrough('#answer-1 form[action*="/study/questions/"] button');
+    await submit('#answer-1 form[action*="/study/questions/"] button');
     await go('/study');
     await scanWidths('library');
     await page.setViewport({width:1280,height:850});
-    await page.click('main details summary');
-    await page.type('[name=folder]', 'PHP');
-    await page.type('[name=note]', 'Keep the original keys.');
-    await page.type('[name=prompt]', 'Which PHP sort keeps the keys?');
-    await page.type('[name=solution]', 'asort()');
-    await clickThrough('.study-form button');
+    await activate('main details summary');
+    await fill('[name=folder]', 'PHP');
+    await fill('[name=note]', 'Keep the original keys.');
+    await fill('[name=prompt]', 'Which PHP sort keeps the keys?');
+    await fill('[name=solution]', 'asort()');
+    await submit('.study-form button');
+    assert.equal(await page.$eval('main blockquote', el => el.textContent), 'Keep the original keys.');
     await capture('library');
     await go('/study/review');
-    await page.click('main details summary');
+    await activate('main details summary');
     await capture('review',390);
-    await clickThrough('button[value=remembered]');
+    await submit('button[value=remembered]');
     assert.equal(await page.$('main details'), null);
     await go('/ask');
-    await page.type('[name=title]', 'How do I sort a list by its value?');
-    await page.type('#post-body', '**Test** example of a short explanation.');
-    await page.click('[data-toggle-preview]');
+    await fill('[name=title]', 'How do I sort a list by its value?');
+    await fill('#post-body', '**Test** example of a short explanation.');
+    await activate('[data-toggle-preview]');
     await page.waitForSelector('[data-result] strong',{timeout:4000});
     await capture('composer');
-    await page.click('[data-toggle-preview]');
-    await page.click('[data-opt-in]');
+    await activate('[data-toggle-preview]');
+    await activate('[data-opt-in]');
     assert(await page.evaluate(() => Object.keys(sessionStorage).some(k => k.startsWith('student-qa-draft-'))));
-    await page.click('[data-discard]');
+    await activate('[data-discard]');
     await scanWidths('composer');
 
     page.on('dialog', async dialog => dialog.accept());
     for (const locale of ['tj','en','ru']) {
         await page.setViewport({width:1280,height:850});
-        await page.click('[data-language] summary');
-        await clickThrough('button[name=locale][value='+locale+']');
+        await activate('[data-language] summary');
+        await submit('button[name=locale][value='+locale+']');
         await go('/questions');
         await scanWidths(locale);
         await capture('feed-'+locale,locale === 'tj' ? 390 : 1280);
         if (locale === 'en') {
-            await page.click('[data-appearance] summary');
-            await page.click('[data-mode=dark]');
+            await activate('[data-appearance] summary');
+            await activate('[data-mode=dark]');
             await page.keyboard.press('Escape');
             await go('/study');
             await capture('library-dark',375);
@@ -181,11 +212,7 @@ try {
             const menu = button.closest('details');
             if (!menu.open) menu.querySelector('summary').click();
         });
-        await page.waitForSelector(logout, {visible:true});
-        await page.focus(logout);
-        assert(await page.$eval(logout, button => document.activeElement === button));
-        await Promise.all([page.waitForNavigation({waitUntil:'load'}),
-            page.$eval(logout, button => button.form.requestSubmit(button))]);
+        await submit(logout);
         assert.equal(new URL(page.url()).pathname, '/');
         await go('/login');
         await page.waitForSelector('.auth-panel form');
@@ -195,7 +222,7 @@ try {
             return [...form.querySelectorAll(':invalid')].map(input => input.name);
         }, account);
         assert.deepEqual(invalid, []);
-        await Promise.all([page.waitForNavigation({waitUntil:'load'}), page.$eval('.auth-panel form', form => form.requestSubmit())]);
+        await submit('.auth-panel form button[type=submit]');
         assert.equal(new URL(page.url()).pathname.replace(/\/$/,''), '/'+account, account);
         await go(path);
         await capture(account);
@@ -209,8 +236,7 @@ try {
             await scanWidths('revisions');
             await page.setViewport({width:1280,height:850});
             await go(path);
-            await Promise.all([page.waitForNavigation({waitUntil:'load'}),
-                page.$eval('main form[action$="/approve"]', form => form.requestSubmit())]);
+            await submit('main form[action$="/approve"] button');
             assert.equal(new URL(page.url()).pathname, path);
             assert(await page.$('main [role="status"]'));
             assert.equal(await page.$('main form[action$="/approve"]'), null);

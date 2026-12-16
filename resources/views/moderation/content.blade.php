@@ -42,7 +42,7 @@
                     <div class="flex flex-wrap items-start justify-between gap-4">
                         <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-center gap-2"><span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $answer->status === 'hidden' ? 'bg-slate-100 text-slate-700' : 'bg-emerald-50 text-emerald-800' }}">{{ __('messages.status_'.$answer->status) }}</span><span class="text-xs text-slate-500">{{ $answer->author->name }} · {{ $answer->created_at->diffForHumans() }}</span></div>
-                            <a class="mt-3 block font-semibold text-slate-950 hover:text-orange-800" href="{{ route('questions.show', $answer->question) }}">{{ $answer->question->title }}</a>
+                            <a class="mt-3 block font-semibold text-slate-950 hover:text-orange-800" href="{{ $answer->permalink() }}">{{ $answer->question->title }}</a>
                             <p class="mt-2 whitespace-pre-line text-sm leading-6 text-slate-700">{{ Str::limit($answer->body, 600) }}</p>
                         </div>
                         <form method="post" action="{{ route('moderator.answers.action', [$answer, $answer->status === 'hidden' ? 'restore' : 'hide']) }}" class="w-full max-w-sm space-y-2">@csrf

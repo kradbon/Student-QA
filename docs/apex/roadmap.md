@@ -9,7 +9,7 @@
 
 ## Traceability
 
-Paths in the Files column refer to controllers, services, resources and tests in the Laravel tree. Migration numbers are the hour prefix of the five 2026_12_15 files.
+Paths in the Files column refer to controllers, services, resources and tests in the Laravel tree. Migration numbers are the hour prefix of the six 2026_12_15 files.
 
 | Scope | Files | Migration | Access | Evidence | State |
 |---|---|---|---|---|---|
@@ -28,15 +28,15 @@ Paths in the Files column refer to controllers, services, resources and tests in
 
 ## Workstream status in priority order
 
-1. Release safety. Isolated migration, five contention scenarios, SQL restore, proxy and cookie tests, and read-only preflight implemented. Host ingress, actual accounts, tracked snapshot replacement and persistent database plus upload recovery remain deployment gates.
-2. Post integrity. Implemented permissioned revision comparisons, closed-state restoration, rollback-safe file cleanup and required fresh revisions for edits and staff decisions. History and closure tracking are prospective.
-3. Staff operations. Build assigned cases, escalation, reasoned decisions, contextual history and confirmed bulk review with conflict tests.
-4. Account lifecycle. Add verified mail-based recovery, managed sessions, reauthentication, user data portability, deletion policy and optional audited MFA.
-5. Discovery scale. Bound answer loading, avoid materializing every vote, benchmark full-text and short Unicode queries on MySQL, optimize suggestions and clarify sort and date labels.
-6. Admin analytics. Add date-filtered reporting, safe audit metadata, first-response medians, throughput, category coverage and filtered CSV.
-7. Community trust. Add public privacy-controlled profiles, achievements, period rankings and human-reviewed abuse signals.
-8. Participation. Add opt-in mentions, grouped notification delivery, topic alerts with frequency caps and a private onboarding flow.
-9. Learning depth. Extend study hints, editorial prerequisite links, path versioning, folder lifecycle, explicit consent for sharing and safe retention after source deletion.
-10. Accessibility and localization. Complete live gallery, legacy UI cleanup, all-locale plurals, zoom, screen-reader and long-content review.
-11. Reliability. Add a readiness probe, correlated operational logs, slow CPU/network runs, field measurement plan and tested queue runbook.
-12. Optional services. Reassess AI, offline, realtime and external integrations only after privacy, provider and reliability gates. No third-party credentials or consent assumed.
+1. Release safety. Six contention tests, SQL restore, proxy and cookie tests, initialization, asset readiness and preflight implemented. Check host persistence, access and upload recovery separately.
+2. Post integrity. Revision comparisons, closed-state restoration, rollback-safe file cleanup and fresh review tokens implemented.
+3. Staff operations. Assignment, escalation, rationale, history and confirmed atomic bulk review covered by CaseReviewTest.
+4. Account lifecycle. Verified recovery, optional email codes, session revocation, export and student closure covered by AccountLifecycleTest. Live delivery stays off by default.
+5. Discovery. Twenty answers per page and ranked answer links tested in DiscoveryTest. MySQL search scans remain a scaling concern.
+6. Admin analytics. Date filters, CSV, first-response median, throughput and category coverage implemented.
+7. Community. Opt-in profiles, period rankings and staff review of repeated reports implemented.
+8. Participation. Onboarding, mentions and topic alerts implemented with separate frequency limits. Grouped delivery remains open.
+9. Learning. Hints, prerequisite links, path versions, folder changes, consent and retained notes covered by DiscoveryTest and StudyPrivacyTest.
+10. Accessibility and localization. See the browser captures. Screen-reader, zoom, plural forms and long-content review remain open.
+11. Reliability. Readiness probe and request IDs implemented. Slow network, field measurements and asynchronous worker procedures remain open.
+12. Optional services. AI, offline, realtime and external integrations remain deferred.

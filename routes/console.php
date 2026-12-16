@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Category;
+use App\Models\User;
 use App\Services\PostAttachments;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -55,25 +57,24 @@ Artisan::command('attachments:prune {--apply : Remove the matching files}', func
 })->purpose('Check private post uploads older than 24 hours for missing database records');
 
 Artisan::command('apex:initialize', function () {
-    if(!DB::table('categories')->exists()){
-        foreach(['programming'=>'Барномасозӣ','mathematics'=>'Математика','physics'=>'Физика','languages'=>'Забонҳо','other'=>'Дигар'] as $slug=>$name) {
-            \App\Models\Category::firstOrCreate(['slug'=>$slug],['name'=>$name,'is_active'=>true]);
+    if (! DB::table('categories')->exists()) {
+        foreach (['programming' => 'Барномасозӣ', 'mathematics' => 'Математика', 'physics' => 'Физика', 'languages' => 'Забонҳо', 'other' => 'Дигар'] as $slug => $name) {
+            Category::firstOrCreate(['slug' => $slug], ['name' => $name, 'is_active' => true]);
         }
     }
-    if(!DB::table('users')->where('role','admin')->where('status','active')->exists()){
+    if (! DB::table('users')->where('role', 'admin')->where('status', 'active')->exists()) {
         $this->warn('No active administrator. Use apex:admin in the service console to create one.');
     }
 })->purpose('Initialize subjects for an empty installation without provisioning demo accounts');
 
 Artisan::command('apex:admin', function () {
-    $email=$this->ask('New administrator email');
-    $password=$this->secret('New administrator password (at least 16 characters)');
-    $data=validator(compact('email','password'),[
-        'email'=>['required','email','max:190','unique:users,email'],
-        'password'=>['required','string','min:16','max:72'],
+    $email = $this->ask('New administrator email');
+    $password = $this->secret('New administrator password (at least 16 characters)');
+    $data = validator(compact('email', 'password'), [
+        'email' => ['required', 'email', 'max:190', 'unique:users,email'],
+        'password' => ['required', 'string', 'min:16', 'max:72'],
     ])->validate();
-    $user=\App\Models\User::create([...$data,'role'=>'admin','status'=>'active','name'=>'Administrator']);
+    $user = User::create([...$data, 'role' => 'admin', 'status' => 'active', 'name' => 'Administrator']);
     $user->audit('admin_created');
     $this->info('Administrator created.');
 })->purpose('Provision a new administrator from a trusted console');
-

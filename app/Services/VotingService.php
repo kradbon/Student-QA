@@ -52,7 +52,7 @@ class VotingService
 
             if ($newValue !== $oldValue) {
                 $owner->notify(new PlatformNotification('messages.vote_notification',
-                    $target instanceof Answer ? route('questions.show', $target->question_id) : route('questions.show', $target->id),
+                    $target instanceof Answer ? $target->permalink() : route('questions.show', $target->id),
                     'vote'));
             }
         });

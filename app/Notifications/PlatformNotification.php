@@ -34,6 +34,10 @@ class PlatformNotification extends Notification
 
     public function via(object $notifiable): array
     {
+        if ($notifiable->status === 'closed') {
+            return [];
+        }
+
         return in_array($this->kind, self::OPTIONAL, true) && in_array($this->kind, $notifiable->muted_events ?? [], true)
             ? [] : ['database'];
     }

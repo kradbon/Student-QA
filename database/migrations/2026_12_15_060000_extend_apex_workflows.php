@@ -27,28 +27,28 @@ return new class extends Migration
             $table->string('hint', 500)->nullable();
             $table->boolean('share_card')->default(false);
         });
-        Schema::create('retained_notes', function(Blueprint $table) {
+        Schema::create('retained_notes', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->text('note');
             $table->timestamp('created_at');
         });
         Schema::table('learning_paths', function (Blueprint $table) {
-                $table->unsignedBigInteger('previous_id')->nullable();
-                $table->unsignedBigInteger('prerequisite_id')->nullable();
+            $table->unsignedBigInteger('previous_id')->nullable();
+            $table->unsignedBigInteger('prerequisite_id')->nullable();
             $table->unsignedInteger('version')->default(1);
         });
-        Schema::create('account_events',function(Blueprint $table){
+        Schema::create('account_events', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->string('event',64);
+            $table->string('event', 64);
             $table->timestamp('created_at');
         });
-        Schema::create('alert_windows', function(Blueprint $table) {
+        Schema::create('alert_windows', function (Blueprint $table) {
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->string('kind',20);
+            $table->string('kind', 20);
             $table->timestamp('sent_at');
-            $table->primary(['user_id','kind']);
+            $table->primary(['user_id', 'kind']);
         });
     }
 
@@ -62,12 +62,12 @@ return new class extends Migration
             $table->dropColumn('version');
         });
         Schema::dropIfExists('retained_notes');
-        Schema::table('study_items', fn(Blueprint $t) => $t->dropColumn(['hint','share_card']));
-        Schema::table('users', fn(Blueprint $t) => $t->dropColumn(['public_profile','mention_alerts','topic_alerts','email_challenge','onboarded_at']));
-        foreach (['questions','reports'] as $name) {
+        Schema::table('study_items', fn (Blueprint $t) => $t->dropColumn(['hint', 'share_card']));
+        Schema::table('users', fn (Blueprint $t) => $t->dropColumn(['public_profile', 'mention_alerts', 'topic_alerts', 'email_challenge', 'onboarded_at']));
+        foreach (['questions', 'reports'] as $name) {
             Schema::table($name, function (Blueprint $table) {
                 $table->dropColumn('assigned_to');
-                $table->dropColumn(['escalated_at','case_version']);
+                $table->dropColumn(['escalated_at', 'case_version']);
             });
         }
     }
