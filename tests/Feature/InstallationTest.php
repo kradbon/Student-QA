@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Question;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -53,7 +54,7 @@ class InstallationTest extends TestCase
         $this->get('/')->assertOk()->assertSee($question->title);
     }
 
-    public function test_apex_accounts_are_created_once_without_reusing_the_local_demo_password(): void
+    public function test_apex_accounts_are_created_once_and_later_edits_are_preserved(): void
     {
         config(['app.railway_domain' => 'student-qa-production.up.railway.app']);
         $this->artisan('apex:initialize')->assertSuccessful();
@@ -72,6 +73,26 @@ class InstallationTest extends TestCase
         $this->assertDatabaseCount('account_events', 4);
         $this->assertDatabaseMissing('users', ['email' => 'admin@example.com']);
         $this->assertTrue(password_verify('changed-password', $user->fresh()->password));
+    }
+
+    public function test_existing_demo_passwords_rotate_once_and_only_for_provisioned_users(): void
+    {
+        config(['app.railway_domain' => 'student-qa-production.up.railway.app']);
+        DB::table('platform_settings')->insert(['key' => 'apex_original_accounts_v1', 'value' => '1']);
+        $admin = User::factory()->create(['email' => 'admin@example.com', 'role' => 'admin']);
+        $admin->audit('apex_account_created');
+        $other = User::factory()->create(['email' => 'student@example.com']);
+        DB::table('sessions')->insert(['id' => 'old', 'user_id' => $admin->id, 'payload' => '', 'last_activity' => time()]);
+        $this->artisan('apex:initialize')->assertSuccessful();
+        $this->assertNotSame($admin->password, $admin->fresh()->password);
+        $this->assertNull($admin->fresh()->remember_token);
+        $this->assertDatabaseMissing('sessions', ['id' => 'old']);
+        $this->assertSame($other->password, $other->fresh()->password);
+        $this->assertDatabaseCount('users', 2);
+        $admin->refresh()->update(['password' => 'next-password']);
+        $this->artisan('apex:initialize')->assertSuccessful();
+        $this->assertSame($admin->password, $admin->fresh()->password);
+        $this->assertDatabaseCount('account_events', 2);
     }
 
     public function test_apex_never_promotes_or_reactivates_an_existing_email(): void
