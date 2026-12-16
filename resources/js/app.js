@@ -9,6 +9,15 @@ const save = (key, value) => { try { localStorage.setItem('student-qa-' + key, v
 const modes = document.querySelectorAll('[data-mode]');
 const density = document.querySelector('button[data-density]');
 const collapse = document.querySelector('[data-collapse]');
+const podiumMotion = document.querySelector('[data-podium-motion]');
+function setPodiumPaused(paused) {
+    if (!podiumMotion) return;
+    main.classList.toggle('podium-running', !paused);
+    if (paused) main.classList.remove('podium-intro');
+    const label = paused ? podiumMotion.dataset.resume : podiumMotion.dataset.pause;
+    podiumMotion.title = label;
+    podiumMotion.setAttribute('aria-label', label);
+}
 function theme(mode) {
     root.dataset.theme = ['light', 'dark'].includes(mode) ? mode : system.matches ? 'dark' : 'light';
     modes.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === mode)));
@@ -19,8 +28,18 @@ function preferences() {
     density?.setAttribute('aria-pressed', String(root.dataset.density === 'compact'));
     root.classList.toggle('collapsed', read('rail') === 'closed');
     collapse?.setAttribute('aria-expanded', String(!root.classList.contains('collapsed')));
+    setPodiumPaused(read('podium-paused') === 'true');
 }
 preferences();
+if (podiumMotion) {
+    if (main.classList.contains('podium-running')) main.classList.add('podium-intro');
+    podiumMotion.hidden = false;
+    podiumMotion.onclick = () => {
+        const paused = main.classList.contains('podium-running');
+        setPodiumPaused(paused);
+        save('podium-paused', String(paused));
+    };
+}
 window.addEventListener('storage', preferences);
 system.addEventListener('change', preferences);
 document.querySelector('[data-appearance]')?.removeAttribute('hidden');

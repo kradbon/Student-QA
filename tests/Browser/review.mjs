@@ -7,7 +7,7 @@ import axe from 'axe-core';
 import puppeteer from 'puppeteer-core';
 import assert from 'node:assert/strict';
 
-const output = resolve('docs/apex/screens');
+const output = resolve(process.env.REVIEW_OUTPUT || 'docs/apex/screens');
 mkdirSync(output, {recursive: true});
 assert(!existsSync('bootstrap/cache/config.php') && !existsSync('public/hot'), 'Clear cached config and stop Vite dev server first.');
 mkdirSync(resolve('storage/framework/testing'), {recursive: true});
@@ -51,10 +51,10 @@ try {
         const response = await page.goto(url + path, {waitUntil:'load'});
         assert.equal(response.status(), 200, path);
     };
-    const capture = async (name, width=1280) => {
+    const capture = async (name, width=1280, fullPage=false) => {
         await page.setViewport({width,height:850});
         await pause(250);
-        await page.screenshot({path:join(output, name+'.png')});
+        await page.screenshot({path:join(output, name+'.png'), fullPage});
         if (!await page.evaluate(() => !!window.axe)) {
             await page.evaluate(axe.source);
         }
@@ -144,9 +144,39 @@ try {
     await capture('profile',390);
     await scanWidths('profile');
     await go('/leaderboard?period=week');
-    await capture('weekly');
-    await capture('weekly-mobile',320);
+    const motion = '[data-podium-motion]';
+    const effects = () => page.$eval('main', main => main.getAnimations({subtree:true})
+        .filter(animation => animation instanceof CSSAnimation).map(animation => animation.animationName));
+    assert(await page.$eval(motion, button => !button.getClientRects().length));
+    assert.deepEqual(await effects(), []);
+    await capture('weekly',1280,true);
+    await capture('weekly-mobile',320,true);
     await scanWidths('weekly');
+    await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'no-preference'}]);
+    await go('/leaderboard');
+    assert.deepEqual(await page.$$eval('.podium-card__name', names => names.map(el => el.textContent.trim())),
+        ['Zarina Karimova','Demo Peer','Demo Student']);
+    assert((await effects()).includes('crown-float'));
+    assert((await effects()).includes('leader-reflection'));
+    await page.focus(motion);
+    await page.keyboard.press('Space');
+    assert.deepEqual(await effects(), []);
+    await go('/leaderboard?period=month');
+    assert(await page.$eval(motion, button => button.getAttribute('aria-label') === button.dataset.resume));
+    assert.deepEqual(await effects(), []);
+    await page.focus(motion);
+    await page.keyboard.press('Enter');
+    assert(await page.$eval(motion, button => button.getAttribute('aria-label') === button.dataset.pause));
+    assert((await effects()).includes('crown-float'));
+    await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
+    await page.setViewport({width:320,height:850});
+    await go('/leaderboard?period=week');
+    await fill('#leaderboard-search','Missing');
+    await submit('.leaderboard-search button');
+    assert.equal(new URL(page.url()).hash, '#ranking-title');
+    await submit('.leaderboard-empty a');
+    assert.equal(new URL(page.url()).search, '?period=week');
+    assert(await page.$('.leaderboard-mobile-card'));
     await page.setViewport({width:390,height:850});
     await go('/questions/1');
     await capture('thread');
@@ -192,7 +222,14 @@ try {
         await go('/questions');
         await scanWidths(locale);
         await capture('feed-'+locale,locale === 'tj' ? 390 : 1280);
+        await go('/leaderboard');
+        await scanWidths('leaderboard-'+locale);
+        if (locale === 'ru') {
+            await capture('leaderboard-dark',768,true);
+            await capture('leaderboard-dark-mobile',320,true);
+        }
         if (locale === 'en') {
+            await page.setViewport({width:1280,height:850});
             await activate('[data-appearance] summary');
             await activate('[data-mode=dark]');
             await page.keyboard.press('Escape');

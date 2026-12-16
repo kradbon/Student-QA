@@ -1,5 +1,12 @@
 # Quality record
 
+## Leaderboard review on 2026-12-16
+
+- The isolated SQLite suite passed 82 tests and 743 assertions. LeaderboardTest covers empty and partial podiums, the three-place limit, search and the personal rank shortcut.
+- The production build passed. The browser review completed 29 captures with no browser errors, selected axe violations or detected page overflow. Chrome checked the all-time leaderboard in English, Russian and Tajik at eight widths from 320 to 1920 px.
+- Space paused the animations, the setting persisted across a period change and Enter resumed them. The reduced-motion check found no leaderboard animations and a hidden motion control. A mobile search with no matches was cleared without losing the weekly period.
+- The [weekly desktop](screens/weekly.png), [weekly phone](screens/weekly-mobile.png), [dark tablet](screens/leaderboard-dark.png) and [dark phone](screens/leaderboard-dark-mobile.png) captures use synthetic scores and reduced motion. These local checks cover Chrome. Screen-reader and other browser checks remain open.
+
 ## Third pass on 2026-12-15
 
 - The in-memory SQLite suite passed 77 tests and 678 assertions. InstallationTest covers the first administrator, preserved subjects, the first published question and an incomplete asset build. AccountLifecycleTest, CaseReviewTest, DiscoveryTest and StudyPrivacyTest cover recovery, session changes, conflicting reviews, reporting dates, answer links, alert limits, path replacement, sharing and retention.

@@ -4,7 +4,9 @@ use App\Models\Answer;
 use App\Models\Category;
 use App\Models\LearningPath;
 use App\Models\Question;
+use App\Models\User;
 use App\Services\PostRevisions;
+use App\Services\ReputationService;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
 
@@ -19,6 +21,11 @@ if (! $app->environment('local') || DB::getDriverName() !== 'sqlite' || ! $datab
 }
 $source = Question::sole();
 $peer = Answer::sole()->author;
+$leader = User::factory()->create(['name' => 'Zarina Karimova', 'email' => 'zarina@example.com', 'reputation' => 1000]);
+$points = app(ReputationService::class);
+$points->setEvent($leader, 'leader-week', 'vote', 250);
+$points->setEvent($peer, 'peer-week', 'vote', 125);
+$points->setEvent($source->author, 'student-week', 'vote', 75);
 $topics = Category::orderBy('id')->pluck('id');
 $source->topics()->attach([$topics[1], $topics[2]]);
 $questions = [

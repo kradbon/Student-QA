@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './study.css';
+@import './leaderboard.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -151,10 +152,6 @@ html[data-theme="dark"] {
     .podium-card--silver { grid-column: 1; }
     .podium-card--first { grid-column: 2; }
     .podium-card--bronze { grid-column: 3; }
-    .podium-card__rank { position: absolute; top: .85rem; left: .9rem; display: inline-flex; align-items: center; gap: .35rem; color: #64748b; font-size: .78rem; font-weight: 750; }
-    .podium-card--gold .podium-card__rank { color: #956c00; }
-    .podium-card--silver .podium-card__rank { color: #64748b; }
-    .podium-card--bronze .podium-card__rank { color: #9a5b2e; }
     .podium-card__avatar { border: 3px solid #fff; box-shadow: 0 0 0 2px #e2e8f0, 0 4px 12px rgb(15 23 42 / 10%); }
     .podium-card--gold .podium-card__avatar { box-shadow: 0 0 0 2px #f5c542, 0 4px 12px rgb(15 23 42 / 10%); }
     .podium-card__name { max-width: 100%; overflow: hidden; color: #172033; font-size: 1rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
@@ -175,21 +172,21 @@ html[data-theme="dark"] {
     .medal-ribbon { fill: currentColor; opacity: .82; }
     .medal-disc { fill: currentColor; stroke: rgb(90 64 26 / 20%); stroke-width: .7; }
     .medal-star { fill: #fffdf7; }
-    .my-achievement { display: flex; align-items: center; gap: 1.5rem; border: 1px solid #fed7aa; border-radius: 1rem; background: linear-gradient(110deg, #fff7ed, #fff 60%); padding: 1.15rem 1.35rem; box-shadow: 0 5px 18px rgb(234 88 12 / 6%); }
+    .my-achievement { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; border: 1px solid #fed7aa; border-radius: 1rem; background: linear-gradient(110deg, #fff7ed, #fff 60%); padding: 1.15rem 1.35rem; box-shadow: 0 5px 18px rgb(234 88 12 / 6%); }
     .my-achievement__identity { display: flex; min-width: 12rem; flex: 1; align-items: center; gap: .8rem; }
     .my-achievement__icon { display: grid; width: 2.5rem; height: 2.5rem; flex: 0 0 auto; place-items: center; border-radius: .8rem; background: #ffedd5; color: #c2410c; font-size: 1.1rem; }
     .my-achievement__identity h2 { color: #7c2d12; font-size: .95rem; font-weight: 750; }
-    .my-achievement__identity p, .my-achievement__rank > span, .my-achievement__points > span { color: #64748b; font-size: .72rem; }
+    .my-achievement__identity p, .my-achievement__rank > span, .my-achievement__points > span { color: var(--muted); font-size: .75rem; }
     .my-achievement__rank, .my-achievement__points { display: grid; gap: .1rem; white-space: nowrap; }
     .my-achievement__rank strong { color: #c2410c; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
     .my-achievement__points strong { color: #172033; font-size: 1rem; font-variant-numeric: tabular-nums; }
     .my-achievement__link { display: inline-flex; align-items: center; gap: .4rem; color: #c2410c; font-size: .78rem; font-weight: 700; white-space: nowrap; }
     .my-achievement__link:hover { color: #9a3412; text-decoration: underline; }
     .reputation-progress { min-width: 9rem; flex: 1; }
-    .reputation-progress__caption { display: flex; justify-content: space-between; gap: .5rem; color: #64748b; font-size: .65rem; }
+    .reputation-progress__caption { display: flex; justify-content: space-between; gap: .5rem; color: var(--muted); font-size: .75rem; }
     .reputation-progress__track { height: .38rem; margin-top: .3rem; overflow: hidden; border-radius: 999px; background: #e8eaf2; }
     .reputation-progress__track span { display: block; height: 100%; border-radius: inherit; background: #ea580c; }
-    .reputation-progress__complete { color: #8a6900; font-size: .72rem; font-weight: 700; }
+    .reputation-progress__complete { color: var(--action); font-size: .75rem; font-weight: 700; }
     .my-achievement--guest { justify-content: space-between; }
     .leaderboard-table-heading { align-items: center; margin-bottom: 1rem; }
     .leaderboard-search { display: flex; align-items: center; gap: .5rem; }
@@ -208,24 +205,21 @@ html[data-theme="dark"] {
     .leaderboard-rank--silver { background: #eef1f5; color: #596579; }
     .leaderboard-rank--bronze { background: #fff0e5; color: #995b34; }
     .leaderboard-student { display: flex; align-items: center; gap: .7rem; }
-    .leaderboard-student__name { color: #1e293b; font-size: .88rem; font-weight: 650; }
+    .leaderboard-student__name { overflow-wrap: anywhere; color: #1e293b; font-size: .88rem; font-weight: 650; }
     .leaderboard-points { color: #172033; text-align: right; font-size: .9rem; font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .leaderboard-table td:nth-child(4) { text-align: right; }
     .leaderboard-mobile-list { display: none; }
     .leaderboard-empty { border: 1px dashed #cbd5e1; border-radius: 1rem; background: #fff; padding: 2.25rem 1rem; color: #64748b; text-align: center; font-size: .9rem; }
-    .leaderboard-table td.leaderboard-empty { border: 0; }
     @media (max-width: 767px) {
         .leaderboard-header, .leaderboard-table-heading { align-items: flex-start; flex-direction: column; }
         .leaderboard-period { align-self: flex-start; }
         .podium-grid { grid-template-columns: minmax(0, 1fr); gap: .65rem; padding-top: .75rem; }
         .podium-card--silver, .podium-card--first, .podium-card--bronze { grid-column: auto; }
-        .podium-card, .podium-card--first { min-height: 6.25rem; display: grid; grid-template-columns: 3rem minmax(0, 1fr); justify-items: start; gap: .3rem .8rem; padding: .9rem 1rem .9rem 3.3rem; text-align: left; }
-        .podium-card--first { order: -1; }
-        .podium-card__rank { top: 50%; left: .8rem; display: grid; transform: translateY(-50%); }
-        .podium-card__avatar { grid-row: 1 / span 3; width: 3rem; height: 3rem; font-size: 1rem; }
+        .podium-card, .podium-card--first { min-height: 6.25rem; display: grid; grid-template-columns: 3rem minmax(0, 1fr); justify-items: start; gap: .3rem .8rem; padding: .9rem 1rem .9rem 3rem; text-align: left; }
+        .podium-portrait { grid-row: 1 / span 3; }
         .podium-card__name { min-width: 0; }
         .podium-card__points { margin: 0; font-size: 1rem; }
-        .my-achievement { flex-wrap: wrap; gap: 1rem; padding: 1rem; }
+        .my-achievement { gap: 1rem; padding: 1rem; }
         .my-achievement__identity { min-width: 100%; }
         .reputation-progress { flex-basis: 100%; }
         .my-achievement__link { margin-left: auto; }
@@ -234,7 +228,7 @@ html[data-theme="dark"] {
         .leaderboard-table-wrap { display: none; }
         .leaderboard-mobile-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem; }
         .leaderboard-mobile-card { border: 1px solid #e2e8f0; border-radius: .9rem; background: #fff; padding: .85rem; }
-        .leaderboard-mobile-card .medal-icon { width: 1.9rem; height: 1.9rem; }
+        .leaderboard-mobile-card__top > .medal-icon { width: 1.9rem; height: 1.9rem; }
         .leaderboard-mobile-card__top { display: flex; align-items: center; gap: .55rem; }
         .leaderboard-mobile-card__top .leaderboard-student__name { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .leaderboard-mobile-card__meta { display: flex; flex-wrap: wrap; gap: .35rem; justify-content: space-between; margin: .7rem 0 0 2.45rem; }
@@ -657,26 +651,6 @@ html[data-theme="dark"] {
     main table tbody tr { border-color: var(--color-divider) !important; }
     main table tbody tr:not(.leaderboard-row--first):hover { background: var(--color-background) !important; }
     main .leaderboard-row--current { background: var(--color-brand-subtle) !important; box-shadow: inset 3px 0 var(--color-brand) !important; }
-    @keyframes leaderboard-gold-sweep {
-        0%, 100% { background-position: 100% 50%; }
-        50% { background-position: 0 50%; }
-    }
-    main .leaderboard-row--first {
-        background-color: #fff8df !important;
-        background-image: linear-gradient(105deg, #fff8df 0%, #fffdf7 42%, #fff1b8 50%, #fffdf7 58%, #fff8df 100%) !important;
-        background-position: 100% 50%;
-        background-size: 240% 100%;
-        animation: none;
-        box-shadow: inset 3px 0 #f5c542 !important;
-    }
-    main .leaderboard-row--first td,
-    main .leaderboard-row--first .leaderboard-student__name,
-    main .leaderboard-row--first .leaderboard-points { color: #171717 !important; }
-    main .leaderboard-mobile-card.leaderboard-row--first {
-        border-color: #f5c542 !important;
-        color: #171717 !important;
-    }
-
     main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), main select, main textarea {
         background: var(--color-content) !important; border-color: var(--color-border) !important; color: var(--color-text-primary) !important;
     }
@@ -784,17 +758,6 @@ html[data-theme="dark"] {
     html[data-theme="dark"] .app-sidebar nav a:hover, html[data-theme="dark"] .app-sidebar nav button:hover { background: #262626 !important; color: #fafafa !important; }
     html[data-theme="dark"] .app-sidebar nav a.bg-orange-50 { background: #2a1b12 !important; color: #fb923c !important; box-shadow: inset 2px 0 #f97316 !important; }
     html[data-theme="dark"] main .leaderboard-row--current { background: #2a1b12 !important; }
-    html[data-theme="dark"] main .leaderboard-row--first {
-        background-color: #241f13 !important;
-        background-image: linear-gradient(105deg, #241f13 0%, #2a2518 42%, #3a321b 50%, #2a2518 58%, #241f13 100%) !important;
-        box-shadow: inset 3px 0 #f5c542 !important;
-    }
-    html[data-theme="dark"] main .leaderboard-row--first td,
-    html[data-theme="dark"] main .leaderboard-row--first .leaderboard-student__name,
-    html[data-theme="dark"] main .leaderboard-row--first .leaderboard-points { color: #fafafa !important; }
-    html[data-theme="dark"] main .leaderboard-row--first:hover {
-        background-image: linear-gradient(105deg, #292313 0%, #302918 42%, #403619 50%, #302918 58%, #292313 100%) !important;
-    }
     html[data-theme="dark"] main .medal-icon--gold { color: #f5c542 !important; }
     html[data-theme="dark"] main .medal-icon--silver { color: #aeb8c5 !important; }
     html[data-theme="dark"] main .medal-icon--bronze { color: #cd8b52 !important; }
@@ -814,77 +777,6 @@ html[data-theme="dark"] {
     html[data-theme="dark"] footer.bg-white { background: #111111 !important; border-color: #404040 !important; color: #a3a3a3 !important; }
     html[data-theme="dark"] footer.bg-white > div, html[data-theme="dark"] footer.bg-white a { color: #a3a3a3 !important; }
     html[data-theme="dark"] footer.bg-white a:hover { color: #fafafa !important; }
-
-    /* Leaderboard places: gold, silver, and bronze; later rows stay neutral. */
-    @keyframes leaderboard-gold-sweep {
-        0%, 100% { background-position: 160% 50%; }
-        50% { background-position: -60% 50%; }
-    }
-    main .leaderboard-row--first {
-        background-color: #fff7dc !important;
-        background-image: linear-gradient(110deg, #fff7dc 0%, #fff7dc 35%, #fffdf4 46%, #ffe69a 50%, #fffdf4 54%, #fff7dc 68%, #fff7dc 100%) !important;
-        background-size: 260% 100%;
-        animation: none;
-        box-shadow: inset 4px 0 #eab308 !important;
-    }
-    main .leaderboard-row--second {
-        background: #f0f2f5 !important;
-        box-shadow: inset 4px 0 #aeb7c2 !important;
-        animation: none !important;
-    }
-    main .leaderboard-row--third {
-        background: #f8eee5 !important;
-        box-shadow: inset 4px 0 #bd7541 !important;
-        animation: none !important;
-    }
-    main .leaderboard-row--second td,
-    main .leaderboard-row--second .leaderboard-student__name,
-    main .leaderboard-row--second .leaderboard-points,
-    main .leaderboard-row--third td,
-    main .leaderboard-row--third .leaderboard-student__name,
-    main .leaderboard-row--third .leaderboard-points { color: #292d32 !important; }
-    main .leaderboard-mobile-card.leaderboard-row--second,
-    main .leaderboard-mobile-card.leaderboard-row--third { animation: none !important; }
-    main .leaderboard-mobile-card.leaderboard-row--first {
-        background-color: #fff7dc !important;
-        background-image: linear-gradient(110deg, #fff7dc 0%, #fff7dc 35%, #fffdf4 46%, #ffe69a 50%, #fffdf4 54%, #fff7dc 68%, #fff7dc 100%) !important;
-        background-size: 260% 100%;
-        animation: none;
-        border-color: #eab308 !important;
-    }
-    main .leaderboard-mobile-card.leaderboard-row--second { background: #f0f2f5 !important; border-color: #c6cdd5 !important; }
-    main .leaderboard-mobile-card.leaderboard-row--third { background: #f8eee5 !important; border-color: #dfb18d !important; }
-    @media (prefers-reduced-motion: reduce) {
-        main .leaderboard-row--first { animation: none !important; }
-    }
-    html[data-theme="dark"] main .leaderboard-row--first {
-        background-color: #302713 !important;
-        background-image: linear-gradient(110deg, #302713 0%, #302713 35%, #3e3215 46%, #5a4617 50%, #3e3215 54%, #302713 68%, #302713 100%) !important;
-        box-shadow: inset 4px 0 #f5c542 !important;
-    }
-    html[data-theme="dark"] main .leaderboard-row--second {
-        background: #24272b !important;
-        box-shadow: inset 4px 0 #87919d !important;
-        animation: none !important;
-    }
-    html[data-theme="dark"] main .leaderboard-row--third {
-        background: #2b211b !important;
-        box-shadow: inset 4px 0 #bd7541 !important;
-        animation: none !important;
-    }
-    html[data-theme="dark"] main .leaderboard-row--second td,
-    html[data-theme="dark"] main .leaderboard-row--second .leaderboard-student__name,
-    html[data-theme="dark"] main .leaderboard-row--second .leaderboard-points,
-    html[data-theme="dark"] main .leaderboard-row--third td,
-    html[data-theme="dark"] main .leaderboard-row--third .leaderboard-student__name,
-    html[data-theme="dark"] main .leaderboard-row--third .leaderboard-points { color: #f2f2f2 !important; }
-    html[data-theme="dark"] main .leaderboard-mobile-card.leaderboard-row--second { background: #24272b !important; border-color: #59616b !important; }
-    html[data-theme="dark"] main .leaderboard-mobile-card.leaderboard-row--third { background: #2b211b !important; border-color: #754b30 !important; }
-    html[data-theme="dark"] main .leaderboard-mobile-card.leaderboard-row--first {
-        background-color: #302713 !important;
-        background-image: linear-gradient(110deg, #302713 0%, #302713 35%, #3e3215 46%, #5a4617 50%, #3e3215 54%, #302713 68%, #302713 100%) !important;
-        border-color: #f5c542 !important;
-    }
 
     /* Theme-safe header/footer, restrained neon accents, and readable page chrome. */
 
@@ -929,88 +821,8 @@ html[data-theme="dark"] {
     @keyframes landing-enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 }
 
-/* Final rank-color overrides stay in the component layer so they beat current-row styling. */
 @layer components {
-    @keyframes leaderboard-gold-reflection {
-        0%, 100% { background-position: 130% 50%, 0 0; }
-        52% { background-position: -130% 50%, 0 0; }
-    }
-    @keyframes leaderboard-gold-halo {
-        from { box-shadow: inset 4px 0 #d5a528, inset 0 0 0 rgb(246 196 70 / 0%); }
-        to { box-shadow: inset 4px 0 #f4c84e, inset 0 0 20px rgb(246 196 70 / 14%); }
-    }
-    @keyframes leaderboard-medal-halo {
-        0%, 100% { filter: drop-shadow(0 0 0 rgb(245 197 66 / 0%)); transform: translateY(0); }
-        50% { filter: drop-shadow(0 0 5px rgb(245 197 66 / 70%)); transform: translateY(-1px); }
-    }
-    main tr.leaderboard-row--first {
-        background-color: #edc54d !important;
-        background-image: linear-gradient(112deg, transparent 47%, rgb(255 255 248 / 62%) 49%, #fff7d1 50%, #ffffff 50.5%, #fff7d1 51%, transparent 53%), linear-gradient(100deg, #d9a91e 0%, #f4d36d 17%, #f9e59e 33%, #e7bd3c 52%, #ffedaa 69%, #d5a318 100%) !important;
-        background-size: 220% 100%, 100% 100%;
-        animation: none;
-        box-shadow: inset 4px 0 #d5a528 !important;
-    }
-    main tr.leaderboard-row--first .medal-icon { animation: none; }
-    main .leaderboard-mobile-card.leaderboard-row--first {
-        background-color: #edc54d !important;
-        background-image: linear-gradient(112deg, transparent 47%, rgb(255 255 248 / 62%) 49%, #fff7d1 50%, #ffffff 50.5%, #fff7d1 51%, transparent 53%), linear-gradient(100deg, #d9a91e 0%, #f4d36d 17%, #f9e59e 33%, #e7bd3c 52%, #ffedaa 69%, #d5a318 100%) !important;
-        background-size: 220% 100%, 100% 100%;
-        animation: none;
-    }
-    main .leaderboard-mobile-card.leaderboard-row--first .medal-icon { animation: none; }
-    main tr.leaderboard-row--second, main tr.leaderboard-row--second.leaderboard-row--current {
-        background: #e8edf2 !important;
-        background-image: linear-gradient(100deg, #c5ced7 0%, #f8fafc 22%, #dce2e8 47%, #ffffff 58%, #c6d0d9 100%) !important;
-        box-shadow: inset 4px 0 #aab5c1 !important; animation: none !important;
-    }
-    main tr.leaderboard-row--second td, main tr.leaderboard-row--second .leaderboard-student__name,
-    main tr.leaderboard-row--second .leaderboard-points { color: #252b33 !important; }
-    main tr.leaderboard-row--third, main tr.leaderboard-row--third.leaderboard-row--current {
-        background: #f5e8dc !important; box-shadow: inset 4px 0 #bd7541 !important; animation: none !important;
-    }
-    main tr.leaderboard-row--third td, main tr.leaderboard-row--third .leaderboard-student__name,
-    main tr.leaderboard-row--third .leaderboard-points { color: #30251d !important; }
-    main .leaderboard-mobile-card.leaderboard-row--second { background: #e8edf2 !important; background-image: linear-gradient(100deg, #c5ced7 0%, #f8fafc 22%, #dce2e8 47%, #ffffff 58%, #c6d0d9 100%) !important; border-color: #c3ccd5 !important; animation: none !important; }
-    main .leaderboard-mobile-card.leaderboard-row--third { background: #f5e8dc !important; border-color: #d6ae8e !important; animation: none !important; }
-    html[data-theme="dark"] main tr.leaderboard-row--first {
-        background-color: #d9aa22 !important;
-        background-image: linear-gradient(112deg, transparent 47%, rgb(255 252 224 / 60%) 49%, #fff0a0 50%, #fffdf1 50.5%, #fff0a0 51%, transparent 53%), linear-gradient(100deg, #a67708 0%, #f6cf4b 18%, #dfa900 36%, #ffdf67 52%, #c3910e 72%, #f4cb44 88%, #9c6c06 100%) !important;
-    }
-    html[data-theme="dark"] main .leaderboard-mobile-card.leaderboard-row--first {
-        background-color: #d9aa22 !important;
-        background-image: linear-gradient(112deg, transparent 47%, rgb(255 252 224 / 60%) 49%, #fff0a0 50%, #fffdf1 50.5%, #fff0a0 51%, transparent 53%), linear-gradient(100deg, #a67708 0%, #f6cf4b 18%, #dfa900 36%, #ffdf67 52%, #c3910e 72%, #f4cb44 88%, #9c6c06 100%) !important;
-    }
-    html[data-theme="dark"] main tr.leaderboard-row--first td,
-    html[data-theme="dark"] main tr.leaderboard-row--first .leaderboard-student__name,
-    html[data-theme="dark"] main tr.leaderboard-row--first .leaderboard-points { color: #241a02 !important; }
-    html[data-theme="dark"] main tr.leaderboard-row--second,
-    html[data-theme="dark"] main tr.leaderboard-row--second.leaderboard-row--current {
-        background: #687583 !important;
-        background-image: linear-gradient(100deg, #46515d 0%, #aebbc8 22%, #71808e 47%, #c6d0d9 58%, #52606d 100%) !important;
-        box-shadow: inset 4px 0 #d7e0e8 !important; animation: none !important;
-    }
-    html[data-theme="dark"] main tr.leaderboard-row--second td,
-    html[data-theme="dark"] main tr.leaderboard-row--second .leaderboard-student__name,
-    html[data-theme="dark"] main tr.leaderboard-row--second .leaderboard-points { color: #f8fafc !important; }
-    html[data-theme="dark"] main tr.leaderboard-row--third,
-    html[data-theme="dark"] main tr.leaderboard-row--third.leaderboard-row--current {
-        background: #30231a !important; box-shadow: inset 4px 0 #bd7541 !important; animation: none !important;
-    }
-    html[data-theme="dark"] main tr.leaderboard-row--third td,
-    html[data-theme="dark"] main tr.leaderboard-row--third .leaderboard-student__name,
-    html[data-theme="dark"] main tr.leaderboard-row--third .leaderboard-points { color: #f2f2f2 !important; }
-    html[data-theme="dark"] main .leaderboard-mobile-card.leaderboard-row--first {
-        background-color: #d9aa22 !important;
-        background-image: linear-gradient(112deg, transparent 47%, rgb(255 252 224 / 60%) 49%, #fff0a0 50%, #fffdf1 50.5%, #fff0a0 51%, transparent 53%), linear-gradient(100deg, #a67708 0%, #f6cf4b 18%, #dfa900 36%, #ffdf67 52%, #c3910e 72%, #f4cb44 88%, #9c6c06 100%) !important;
-    }
-    html[data-theme="dark"] main .leaderboard-mobile-card.leaderboard-row--second { background: #687583 !important; background-image: linear-gradient(100deg, #46515d 0%, #aebbc8 22%, #71808e 47%, #c6d0d9 58%, #52606d 100%) !important; border-color: #aebbc8 !important; }
-    html[data-theme="dark"] main .leaderboard-mobile-card.leaderboard-row--third { background: #30231a !important; border-color: #754b30 !important; }
     html[data-theme="dark"] main .reputation-progress__track { background: #353535 !important; }
-    @media (prefers-reduced-motion: reduce) {
-        main tr.leaderboard-row--first, main tr.leaderboard-row--first .medal-icon,
-        main .leaderboard-mobile-card.leaderboard-row--first,
-        main .leaderboard-mobile-card.leaderboard-row--first .medal-icon { animation: none !important; }
-    }
 }
 
 @layer components {
@@ -1051,99 +863,6 @@ html[data-theme="dark"] main :focus-visible {
     box-shadow: 0 0 0 3px rgb(255 154 69 / 32%), 0 0 18px rgb(255 122 26 / 28%) !important;
 }
 
-@keyframes leaderboard-24k-sweep {
-    0%, 100% { background-position: 180% 50%, 0 0; }
-    43% { background-position: -80% 50%, 0 0; }
-}
-
-main tr.leaderboard-row--first,
-main .leaderboard-mobile-card.leaderboard-row--first,
-main .podium-card--first {
-    border-color: #e8b900 !important;
-    background-color: #ffd700 !important;
-    background-image:
-        linear-gradient(112deg, transparent 0%, transparent 39%, rgb(255 255 255 / 18%) 43%, rgb(255 255 255 / 92%) 48%, #fff 50%, #fff5ae 51%, rgb(255 255 255 / 96%) 53%, rgb(255 255 255 / 28%) 58%, transparent 63%, transparent 100%),
-        linear-gradient(105deg, #ffd700 0%, #ffe86b 17%, #ffc900 35%, #fff176 51%, #e9b900 70%, #ffdf32 86%, #ffd700 100%) !important;
-    background-size: 250% 100%, 100% 100%;
-    animation: none;
-}
-main tr.leaderboard-row--first td,
-main tr.leaderboard-row--first .leaderboard-student__name,
-main tr.leaderboard-row--first .leaderboard-points,
-main .leaderboard-mobile-card.leaderboard-row--first,
-main .leaderboard-mobile-card.leaderboard-row--first .leaderboard-student__name,
-main .leaderboard-mobile-card.leaderboard-row--first .leaderboard-points,
-main .podium-card--first,
-main .podium-card--first .podium-card__name,
-main .podium-card--first .podium-card__points { color: #241b00 !important; }
-main .leaderboard-row--first .medal-icon--gold,
-main .podium-card--first .podium-card__avatar,
-main .podium-card--first .medal-icon--gold { color: #bd8b00; }
-main .podium-card--first { box-shadow: inset 0 5px #ffbf00, 0 12px 38px rgb(255 191 0 / 24%) !important; }
-
-main tr.leaderboard-row--second,
-main tr.leaderboard-row--second.leaderboard-row--current,
-main .leaderboard-mobile-card.leaderboard-row--second,
-main .podium-card--silver {
-    border-color: #aab6c4 !important;
-    background-color: #cbd5e1 !important;
-    background-image: linear-gradient(180deg, #d7dde4 0%, #c4ccd5 100%) !important;
-    animation: none !important;
-    box-shadow: inset 4px 0 #718096 !important;
-}
-main tr.leaderboard-row--second td,
-main tr.leaderboard-row--second .leaderboard-student__name,
-main tr.leaderboard-row--second .leaderboard-points,
-main .leaderboard-mobile-card.leaderboard-row--second,
-main .leaderboard-mobile-card.leaderboard-row--second .leaderboard-student__name,
-main .leaderboard-mobile-card.leaderboard-row--second .leaderboard-points,
-main .podium-card--silver,
-main .podium-card--silver .podium-card__name,
-main .podium-card--silver .podium-card__points { color: #17202b !important; }
-main .podium-card--silver { border-top: 4px solid #eef3f8 !important; box-shadow: inset 0 4px #8491a0, 0 8px 24px rgb(15 23 42 / 12%) !important; }
-main .leaderboard-row--second .medal-icon--silver,
-main .podium-card--silver .medal-icon--silver { color: #768493; }
-
-html[data-theme="dark"] main tr.leaderboard-row--first,
-html[data-theme="dark"] main .leaderboard-mobile-card.leaderboard-row--first,
-html[data-theme="dark"] main .podium-card--first {
-    border-color: #ffdf32 !important;
-    background-color: #ffd700 !important;
-    background-image:
-        linear-gradient(112deg, transparent 0%, transparent 39%, rgb(255 255 255 / 18%) 43%, rgb(255 255 255 / 92%) 48%, #fff 50%, #fff5ae 51%, rgb(255 255 255 / 96%) 53%, rgb(255 255 255 / 28%) 58%, transparent 63%, transparent 100%),
-        linear-gradient(105deg, #ffd700 0%, #ffe86b 17%, #ffc900 35%, #fff176 51%, #e9b900 70%, #ffdf32 86%, #ffd700 100%) !important;
-    background-size: 250% 100%, 100% 100%;
-    animation: none;
-}
-html[data-theme="dark"] main tr.leaderboard-row--first td,
-html[data-theme="dark"] main tr.leaderboard-row--first .leaderboard-student__name,
-html[data-theme="dark"] main tr.leaderboard-row--first .leaderboard-points,
-html[data-theme="dark"] main .leaderboard-mobile-card.leaderboard-row--first,
-html[data-theme="dark"] main .leaderboard-mobile-card.leaderboard-row--first .leaderboard-student__name,
-html[data-theme="dark"] main .leaderboard-mobile-card.leaderboard-row--first .leaderboard-points,
-html[data-theme="dark"] main .podium-card--first,
-html[data-theme="dark"] main .podium-card--first .podium-card__name,
-html[data-theme="dark"] main .podium-card--first .podium-card__points { color: #241b00 !important; }
-html[data-theme="dark"] main tr.leaderboard-row--second,
-html[data-theme="dark"] main tr.leaderboard-row--second.leaderboard-row--current,
-html[data-theme="dark"] main .leaderboard-mobile-card.leaderboard-row--second,
-html[data-theme="dark"] main .podium-card--silver {
-    border-color: #dce5ef !important;
-    background-color: #bcc7d3 !important;
-    background-image: linear-gradient(180deg, #d2d9e1 0%, #c2cad4 100%) !important;
-    animation: none !important;
-    box-shadow: inset 4px 0 #718096 !important;
-}
-html[data-theme="dark"] main tr.leaderboard-row--second td,
-html[data-theme="dark"] main tr.leaderboard-row--second .leaderboard-student__name,
-html[data-theme="dark"] main tr.leaderboard-row--second .leaderboard-points,
-html[data-theme="dark"] main .leaderboard-mobile-card.leaderboard-row--second,
-html[data-theme="dark"] main .leaderboard-mobile-card.leaderboard-row--second .leaderboard-student__name,
-html[data-theme="dark"] main .leaderboard-mobile-card.leaderboard-row--second .leaderboard-points,
-html[data-theme="dark"] main .podium-card--silver,
-html[data-theme="dark"] main .podium-card--silver .podium-card__name,
-html[data-theme="dark"] main .podium-card--silver .podium-card__points { color: #17202b !important; }
-
 html[data-theme="dark"] main .leaderboard-header .eyebrow,
 html[data-theme="dark"] main .leaderboard-table-heading .eyebrow { color: #ffb36b !important; text-shadow: 0 0 14px rgb(255 122 26 / 48%); }
 html[data-theme="dark"] main .leaderboard-period {
@@ -1153,8 +872,7 @@ html[data-theme="dark"] main .leaderboard-period {
     box-shadow: 0 0 16px rgb(255 138 36 / 12%);
 }
 html[data-theme="dark"] main .leaderboard-period__dot { background: #ff9a45; box-shadow: 0 0 8px #ff7a1a, 0 0 16px rgb(255 122 26 / 72%); }
-html[data-theme="dark"] main .leaderboard-table-wrap,
-html[data-theme="dark"] main .podium-card:not(.podium-card--first):not(.podium-card--silver) {
+html[data-theme="dark"] main .leaderboard-table-wrap {
     border-color: #39312b !important;
     box-shadow: 0 0 22px rgb(255 255 255 / 3%), 0 0 16px rgb(255 122 26 / 4%) !important;
 }
@@ -1167,98 +885,4 @@ html[data-theme="dark"] main .leaderboard-search input:focus-visible {
     border-color: #ff9a45 !important;
     box-shadow: 0 0 0 3px rgb(255 154 69 / 22%), 0 0 16px rgb(255 122 26 / 22%) !important;
 }
-html[data-theme="dark"] main .leaderboard-mobile-card.leaderboard-row--second {
-    background-image: linear-gradient(180deg, #d2d9e1 0%, #c2cad4 100%) !important;
-}
-html[data-theme="dark"] main .podium-card--silver {
-    background-image: linear-gradient(180deg, #d2d9e1 0%, #c2cad4 100%) !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    main tr.leaderboard-row--first,
-    main .leaderboard-mobile-card.leaderboard-row--first,
-    main .podium-card--first,
-    main .leaderboard-row--first .medal-icon,
-    main .leaderboard-mobile-card.leaderboard-row--first .medal-icon,
-    main .podium-card--first .medal-icon { animation: none !important; }
-}
-}
-
-@layer components {
-/* A consistent, natural metal palette for the three ranked places. */
-main tr.leaderboard-row--first,
-main .leaderboard-mobile-card.leaderboard-row--first,
-main .podium-card--first {
-    background-image:
-        linear-gradient(112deg, transparent 0%, transparent 39%, rgb(255 255 255 / 18%) 43%, rgb(255 255 255 / 92%) 48%, #fff 50%, #fff2bb 51%, rgb(255 255 255 / 96%) 53%, rgb(255 255 255 / 28%) 58%, transparent 63%, transparent 100%),
-        linear-gradient(105deg, #f0c419 0%, #ffdf59 18%, #f6d64a 36%, #fff4b8 51%, #e8c229 69%, #ffde55 85%, #f0c419 100%) !important;
-}
-html[data-theme="dark"] main tr.leaderboard-row--first,
-html[data-theme="dark"] main .leaderboard-mobile-card.leaderboard-row--first,
-html[data-theme="dark"] main .podium-card--first {
-    background-image:
-        linear-gradient(112deg, transparent 0%, transparent 39%, rgb(255 255 255 / 18%) 43%, rgb(255 255 255 / 92%) 48%, #fff 50%, #fff2bb 51%, rgb(255 255 255 / 96%) 53%, rgb(255 255 255 / 28%) 58%, transparent 63%, transparent 100%),
-        linear-gradient(105deg, #f0c419 0%, #ffdf59 18%, #f6d64a 36%, #fff4b8 51%, #e8c229 69%, #ffde55 85%, #f0c419 100%) !important;
-}
-
-main tr.leaderboard-row--second,
-main tr.leaderboard-row--second.leaderboard-row--current,
-main .leaderboard-mobile-card.leaderboard-row--second,
-main .podium-card--silver {
-    border-color: #9da5ae !important;
-    background-color: #c5cbd2 !important;
-    background-image: linear-gradient(180deg, #d2d7dd 0%, #c1c7ce 100%) !important;
-}
-html[data-theme="dark"] main tr.leaderboard-row--second,
-html[data-theme="dark"] main tr.leaderboard-row--second.leaderboard-row--current,
-html[data-theme="dark"] main .leaderboard-mobile-card.leaderboard-row--second,
-html[data-theme="dark"] main .podium-card--silver {
-    border-color: #9da5ae !important;
-    background-color: #c5cbd2 !important;
-    background-image: linear-gradient(180deg, #d2d7dd 0%, #c1c7ce 100%) !important;
-}
-
-main tr.leaderboard-row--third,
-main tr.leaderboard-row--third.leaderboard-row--current,
-main .leaderboard-mobile-card.leaderboard-row--third,
-main .podium-card--bronze {
-    border-color: #a76537 !important;
-    background-color: #c48655 !important;
-    background-image: linear-gradient(180deg, #cf9567 0%, #bd7b49 100%) !important;
-    animation: none !important;
-    box-shadow: inset 4px 0 #95572f !important;
-}
-html[data-theme="dark"] main tr.leaderboard-row--third,
-html[data-theme="dark"] main tr.leaderboard-row--third.leaderboard-row--current,
-html[data-theme="dark"] main .leaderboard-mobile-card.leaderboard-row--third,
-html[data-theme="dark"] main .podium-card--bronze {
-    border-color: #a76537 !important;
-    background-color: #c48655 !important;
-    background-image: linear-gradient(180deg, #cf9567 0%, #bd7b49 100%) !important;
-    animation: none !important;
-    box-shadow: inset 4px 0 #95572f !important;
-}
-main tr.leaderboard-row--third td,
-main tr.leaderboard-row--third .leaderboard-student__name,
-main tr.leaderboard-row--third .leaderboard-points,
-main .leaderboard-mobile-card.leaderboard-row--third,
-main .leaderboard-mobile-card.leaderboard-row--third .leaderboard-student__name,
-main .leaderboard-mobile-card.leaderboard-row--third .leaderboard-points,
-main .podium-card--bronze,
-main .podium-card--bronze .podium-card__name,
-main .podium-card--bronze .podium-card__points,
-html[data-theme="dark"] main tr.leaderboard-row--third td,
-html[data-theme="dark"] main tr.leaderboard-row--third .leaderboard-student__name,
-html[data-theme="dark"] main tr.leaderboard-row--third .leaderboard-points,
-html[data-theme="dark"] main .leaderboard-mobile-card.leaderboard-row--third,
-html[data-theme="dark"] main .leaderboard-mobile-card.leaderboard-row--third .leaderboard-student__name,
-html[data-theme="dark"] main .leaderboard-mobile-card.leaderboard-row--third .leaderboard-points,
-html[data-theme="dark"] main .podium-card--bronze,
-html[data-theme="dark"] main .podium-card--bronze .podium-card__name,
-html[data-theme="dark"] main .podium-card--bronze .podium-card__points { color: #2d1a0d !important; }
-
-main .medal-icon--gold { color: #d6a400 !important; }
-main .medal-icon--silver { color: #828c97 !important; }
-main .medal-icon--bronze { color: #a86636 !important; }
-main .podium-card--bronze { box-shadow: inset 0 4px #a76537, 0 8px 24px rgb(15 23 42 / 12%) !important; }
 }

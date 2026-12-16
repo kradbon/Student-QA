@@ -13,12 +13,22 @@
     </nav>
 
     <section class="mt-8" aria-labelledby="podium-title">
-        <div class="mb-5"><p class="eyebrow">{{ __('messages.top_contributors') }}</p><h2 id="podium-title" class="mt-1 text-xl font-semibold text-slate-900">{{ __('messages.top_students') }}</h2></div>
+        <div class="mb-5 flex items-center justify-between gap-3">
+            <div><p class="eyebrow">{{ __('messages.top_contributors') }}</p><h2 id="podium-title" class="mt-1 text-xl font-semibold text-slate-900">{{ __('messages.top_students') }}</h2></div>
+            @if($podium->isNotEmpty())
+                <button type="button" hidden class="podium-motion" data-podium-motion
+                        data-pause="{{ __('apex.pause_animation') }}" data-resume="{{ __('apex.resume_animation') }}">
+                    <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true">
+                        <path d="M5 4h3v12H5zm7 0h3v12h-3z"/><path d="M5 3v14l12-7z"/>
+                    </svg>
+                </button>
+            @endif
+        </div>
         @if($podium->isNotEmpty())
             <div class="podium-grid">
-                @if(isset($podium[1]))<x-podium-card :user="$podium[1]" :place="2" />@endif
-                @if(isset($podium[0]))<x-podium-card :user="$podium[0]" :place="1" />@endif
-                @if(isset($podium[2]))<x-podium-card :user="$podium[2]" :place="3" />@endif
+                @foreach($podium as $member)
+                    <x-podium-card :user="$member" :place="$loop->iteration" />
+                @endforeach
             </div>
         @else
             <div class="leaderboard-empty">{{ __('messages.no_students_ranked') }}</div>
@@ -44,26 +54,40 @@
     <section class="mt-9" aria-labelledby="ranking-title">
         <div class="leaderboard-table-heading">
             <div><p class="eyebrow">{{ __($period==='all'?'messages.all_time':'apex.'.$period) }}</p><h2 id="ranking-title" class="mt-1 text-xl font-semibold text-slate-950">{{ __('messages.student_leaderboard') }}</h2></div>
-            <form class="leaderboard-search" method="get" action="{{ route('community.leaderboard') }}"><input type="hidden" name="period" value="{{ $period }}"><label class="sr-only" for="leaderboard-search">{{ __('messages.search_students') }}</label><input id="leaderboard-search" type="search" name="q" value="{{ $search }}" placeholder="{{ __('messages.search_students') }}"><button class="btn-secondary min-h-10 px-3 py-2 text-sm" type="submit">{{ __('messages.search') }}</button></form>
+            <form class="leaderboard-search" method="get" action="{{ route('community.leaderboard') }}#ranking-title">
+                <input type="hidden" name="period" value="{{ $period }}">
+                <label class="sr-only" for="leaderboard-search">{{ __('messages.search_students') }}</label>
+                <input id="leaderboard-search" type="search" name="q" value="{{ $search }}" maxlength="120" placeholder="{{ __('messages.search_students') }}">
+                <button class="btn-secondary min-h-10 px-3 py-2 text-sm" type="submit">{{ __('messages.search') }}</button>
+            </form>
         </div>
-        <div id="ranking-table" class="leaderboard-table-wrap">
-            <table class="leaderboard-table">
-                <thead><tr><th scope="col">{{ __('messages.rank') }}</th><th scope="col">{{ __('messages.student') }}</th><th scope="col">{{ __('messages.achievement') }}</th><th scope="col" class="text-right">{{ __('messages.total_points') }}</th></tr></thead>
-                <tbody>
-                @forelse($leaders as $index => $member)
-                    <x-leaderboard-entry :member="$member" :rank="$member->leaderboard_rank" :is-current="auth()->id() === $member->id" mode="table" />
-                @empty
-                    <tr><td colspan="4" class="leaderboard-empty">{{ __('messages.no_students_ranked') }}</td></tr>
-                @endforelse
-                </tbody>
-            </table>
-        </div>
-        <div class="leaderboard-mobile-list">
-            @foreach($leaders as $index => $member)
-                <x-leaderboard-entry :member="$member" :rank="$member->leaderboard_rank" :is-current="auth()->id() === $member->id" mode="mobile" />
-            @endforeach
-        </div>
-        <div class="mt-5">{{ $leaders->links() }}</div>
+        @if($leaders->isEmpty())
+            <div class="leaderboard-empty">
+                @if($search !== '')
+                    {{ __('apex.no_matching_students') }}
+                    <a class="study-link" href="{{ route('community.leaderboard', ['period' => $period]) }}#ranking-title">{{ __('messages.clear') }}</a>
+                @else
+                    {{ __('messages.no_students_ranked') }}
+                @endif
+            </div>
+        @else
+            <div id="ranking-table" class="leaderboard-table-wrap">
+                <table class="leaderboard-table">
+                    <thead><tr><th scope="col">{{ __('messages.rank') }}</th><th scope="col">{{ __('messages.student') }}</th><th scope="col">{{ __('messages.achievement') }}</th><th scope="col" class="text-right">{{ __('messages.total_points') }}</th></tr></thead>
+                    <tbody>
+                    @foreach($leaders as $member)
+                        <x-leaderboard-entry :member="$member" :rank="$member->leaderboard_rank" :is-current="auth()->id() === $member->id" mode="table" />
+                    @endforeach
+                    </tbody>
+                </table>
+            </div>
+            <div class="leaderboard-mobile-list">
+                @foreach($leaders as $member)
+                    <x-leaderboard-entry :member="$member" :rank="$member->leaderboard_rank" :is-current="auth()->id() === $member->id" mode="mobile" />
+                @endforeach
+            </div>
+        @endif
+        <div class="mt-5">{{ $leaders->fragment('ranking-title')->links() }}</div>
     </section>
 </div>
 @endsection

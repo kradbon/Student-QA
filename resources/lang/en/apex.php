@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'pause_animation' => 'Pause leaderboard animations',
+    'resume_animation' => 'Resume leaderboard animations',
+    'you' => 'You',
+    'no_matching_students' => 'No students match your search.',
     'claim' => 'Assign to me',
     'release' => 'Release assignment',
     'escalate' => 'Refer to an administrator',

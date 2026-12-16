@@ -1,4 +1,8 @@
-# Project Apex · 15 December 2026
+# Project Apex · 16 December 2026
+
+## Leaderboard update verified locally
+
+The leaderboard now shows numbered podium cards, a first-place crest and a persistent pause control. The signed-in rank panel wraps at tablet widths. Mobile search shows an empty state and keeps the selected period when cleared. See the [quality record](quality-report.md) for the local checks and screenshots. This update has not been deployed.
 
 ## Third pass ready for release
 

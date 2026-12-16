@@ -1,0 +1,185 @@
+/* Use the same metals for the podium and the matching rows in either theme. */
+@layer components {
+    .podium-card--gold, .leaderboard-row--first {
+        --edge: #c48204;
+        --metal-ink: #412202;
+        --metal: linear-gradient(115deg, #eaa00c, #ffd45a 22%, #ffec99 42%, #ffcf41 66%, #ffdf67 84%, #eda00f);
+        --glow: rgb(245 166 0 / 26%);
+    }
+    .podium-card--silver, .leaderboard-row--second {
+        --edge: #8796ab;
+        --metal-ink: #243347;
+        --metal: linear-gradient(115deg, #acb9c9, #e0e8f1 30%, #f4f7fc 48%, #c6d1df 76%, #aab9cb);
+        --glow: rgb(82 107 139 / 15%);
+    }
+    .podium-card--bronze, .leaderboard-row--third {
+        --edge: #a35c32;
+        --metal-ink: #401c0c;
+        --metal: linear-gradient(115deg, #c47c4b, #f5b986 28%, #ffd6b1 48%, #e7a373 76%, #ce8356);
+        --glow: rgb(173 93 40 / 16%);
+    }
+
+    main.page-leaderboard :is(.podium-card, .leaderboard-row--first, .leaderboard-row--second, .leaderboard-row--third) {
+        border-color: var(--edge) !important;
+        background: var(--metal) !important;
+        box-shadow: inset 4px 0 var(--edge) !important;
+        color: var(--metal-ink) !important;
+    }
+    main.page-leaderboard :is(.podium-card, .leaderboard-row--first, .leaderboard-row--second, .leaderboard-row--third)
+    :is(td, .leaderboard-student__name, .leaderboard-points, .podium-card__name, .podium-card__points, .podium-card__points span) {
+        color: var(--metal-ink) !important;
+    }
+    main.page-leaderboard .podium-grid .podium-card {
+        isolation: isolate;
+        overflow: hidden;
+        box-shadow: inset 0 2px 0 #ffffff90, inset 0 -3px 0 #0001, 0 10px 26px var(--glow) !important;
+    }
+    main.page-leaderboard .podium-grid .podium-card--gold {
+        background: radial-gradient(ellipse at 50% 34%, #fff8ce, transparent 55%), var(--metal) !important;
+    }
+    main.page-leaderboard :is(tr, article).leaderboard-row--first {
+        background-image: linear-gradient(115deg, transparent 43%, #fff9 49%, transparent 51%, #fff7 52%, transparent 57%), var(--metal) !important;
+        background-size: 240% 100%, 100% 100% !important;
+        background-position: var(--reflection-position) 50%, 0 0 !important;
+    }
+}
+
+.page-leaderboard .study-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }
+.leaderboard-row--current .role-badge { font-weight: 800; }
+:is(.leaderboard-rank-cell, .leaderboard-mobile-card__top) > .medal-icon .medal-star { display: none; }
+:is(.leaderboard-rank-cell, .leaderboard-mobile-card__top) .medal-icon__rank {
+    color: var(--metal-ink);
+    text-shadow: none;
+    top: 63%;
+}
+
+.podium-motion:not([hidden]) {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    cursor: pointer;
+}
+.podium-motion:hover { border-color: var(--action); }
+.podium-running .podium-motion path:last-child,
+main:not(.podium-running) .podium-motion path:first-child { display: none; }
+
+.podium-card__rank {
+    position: absolute;
+    top: 0;
+    left: 1rem;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 3rem;
+    padding-bottom: .55rem;
+    background: var(--metal-ink);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+    color: white;
+    font-size: 1.125rem;
+    font-weight: 800;
+}
+.podium-portrait { position: relative; display: grid; place-items: center; }
+.podium-card--first .podium-portrait { margin: 1.9rem 0 .45rem; }
+.podium-card--first .podium-card__name { font-size: 1.15rem; }
+.podium-portrait .podium-card__avatar {
+    box-shadow: 0 0 0 2px var(--edge), 0 0 0 5px #ffffff80, 0 6px 14px #42210830;
+}
+.champion-crest {
+    position: absolute;
+    width: 216%;
+    max-width: none;
+    top: -49%;
+    left: -58%;
+    overflow: visible;
+    pointer-events: none;
+}
+.champion-crown { filter: drop-shadow(0 3px 2px #93530045); }
+.champion-glint { transform-box: fill-box; transform-origin: center; filter: drop-shadow(0 0 2px #db8a00); }
+.champion-glint:nth-child(n+3) { scale: .65; }
+.podium-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(112deg, transparent 30%, #fff2 42%, #fff9 48%, transparent 50%, #fff6 53%, transparent 65%);
+    transform: translateX(-100%);
+}
+.podium-card--gold::after {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    z-index: -1;
+    border: 1px solid #fff9;
+    border-radius: .7rem;
+    pointer-events: none;
+}
+
+@media (min-width: 768px) {
+    .podium-card { grid-row: 1; }
+    .podium-grid:has(> :only-child) { grid-template-columns: minmax(0, 25rem); justify-content: center; }
+    .podium-grid:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 25rem)); justify-content: center; }
+    .podium-card:only-child { grid-column: auto; }
+}
+@media (max-width: 767px) {
+    .podium-card__rank { left: .55rem; width: 1.65rem; height: 2.25rem; font-size: .9rem; }
+    .podium-card--first { min-height: 8.5rem; grid-template-columns: 5.5rem minmax(0, 1fr); padding-left: 2.5rem; }
+    .podium-card--first .podium-portrait { justify-self: center; margin: 1rem 0 0; }
+    .podium-card--first .podium-card__name { font-size: 1rem; }
+}
+
+@keyframes podium-rise {
+    from { translate: 0 14px; }
+    72% { translate: 0 -3px; }
+    to { translate: 0 0; }
+}
+@keyframes podium-reflection {
+    0% { transform: translateX(-100%); }
+    42%, 100% { transform: translateX(100%); }
+}
+@property --reflection-position {
+    syntax: "<percentage>";
+    inherits: false;
+    initial-value: 130%;
+}
+@keyframes leader-reflection {
+    0% { --reflection-position: 130%; }
+    42%, 100% { --reflection-position: -30%; }
+}
+@keyframes crown-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+}
+@keyframes champion-twinkle {
+    0%, 62%, 100% { opacity: .25; transform: scale(.45) rotate(-30deg); }
+    78% { opacity: 1; transform: scale(1.2) rotate(0deg); }
+}
+@keyframes medal-turn {
+    from { transform: perspective(180px) rotateY(-35deg); }
+    to { transform: perspective(180px) rotateY(0deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .podium-intro .podium-card { animation: podium-rise .55s ease-out backwards; }
+    .podium-intro .podium-card--silver { animation-delay: .09s; }
+    .podium-intro .podium-card--first { animation-delay: .18s; }
+    .podium-intro :is(.leaderboard-rank-cell, .leaderboard-mobile-card__top) > .medal-icon { animation: medal-turn .7s ease-out .3s backwards; }
+    .podium-intro .podium-card::before { animation: podium-reflection 1.8s ease-in-out .35s; }
+    .podium-intro .podium-card--silver::before { animation-delay: .55s; }
+    .podium-running .leaderboard-row--first { animation: leader-reflection 5.6s ease-in-out 1s infinite; }
+    .podium-running .podium-card--gold::before { animation: podium-reflection 5.6s ease-in-out .55s infinite; }
+    .podium-running .champion-crown { animation: crown-float 3.4s ease-in-out infinite; }
+    .podium-running .champion-glint { animation: champion-twinkle 3.6s ease-in-out infinite; }
+    .champion-glint:nth-child(2) { animation-delay: -1.2s; }
+    .champion-glint:nth-child(3) { animation-delay: -2.6s; }
+    .champion-glint:nth-child(4) { animation-delay: -.55s; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .podium-motion:not([hidden]) { display: none; }
+    .podium-card:hover { transform: none; }
+}

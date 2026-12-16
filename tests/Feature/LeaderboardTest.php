@@ -10,6 +10,33 @@ class LeaderboardTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_podium_only_shows_motion_controls_and_a_single_crest_when_students_are_ranked(): void
+    {
+        $this->get('/leaderboard')->assertOk()
+            ->assertDontSee('data-podium-motion', false)
+            ->assertDontSee('champion-crest', false);
+
+        foreach (range(1, 4) as $count) {
+            User::factory()->create(['name' => 'Student '.$count]);
+            $response = $this->get('/leaderboard')->assertOk()
+                ->assertSee('data-podium-motion', false)
+                ->assertViewHas('podium', fn ($students) => $students->count() === min(3, $count));
+            $this->assertSame(1, substr_count($response->getContent(), 'class="champion-crest"'));
+            $this->assertSame(min(3, $count), substr_count($response->getContent(), 'class="podium-card__rank"'));
+        }
+    }
+
+    public function test_empty_search_keeps_the_podium_and_clearing_it_preserves_the_period(): void
+    {
+        $student = User::factory()->create(['name' => 'Ranked Student']);
+        $this->actingAs($student)->get('/leaderboard?period=month&q=Missing')
+            ->assertOk()
+            ->assertSee('Ranked Student')
+            ->assertSee(__('apex.no_matching_students'))
+            ->assertSee('period=month#ranking-title', false)
+            ->assertDontSee('class="leaderboard-table-wrap"', false);
+    }
+
     public function test_leaderboard_ranks_active_students_by_reputation_and_breaks_ties_by_name(): void
     {
         User::factory()->create(['name' => 'A Leader', 'reputation' => 1500]);
@@ -20,9 +47,8 @@ class LeaderboardTest extends TestCase
 
         $this->actingAs($student)->get(route('community.leaderboard'))
             ->assertOk()
-            ->assertSee('A Leader')
-            ->assertSee('B Student')
-            ->assertSee('C Student')
+            ->assertSeeInOrder(['A Leader', 'B Student', 'C Student'])
+            ->assertSee(__('apex.you'))
             ->assertSee('#3')
             ->assertDontSee('Suspended User')
             ->assertDontSee('Moderator Account');
