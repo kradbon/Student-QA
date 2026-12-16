@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './study.css';
+@import './landing.css';
 @import './leaderboard.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';

@@ -29,7 +29,7 @@ Artisan::command('apex:preflight', function () {
         $issues[] = 'Provision persistent storage separate from the checkout SQLite snapshot.';
     }
     if ($db->table('users')->where('status', 'active')->whereIn(DB::raw('lower(email)'), [
-        'student@example.com', 'peer@example.com', 'moderator@example.com', 'admin@example.com',
+        'student@example.com', 'peer@example.com', 'farid@example.com', 'moderator@example.com', 'admin@example.com',
     ])->exists()) {
         $issues[] = 'Active demo identities require review.';
     }

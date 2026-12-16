@@ -41,6 +41,7 @@ class DatabaseSeeder extends Seeder
             );
         }
 
+        app(ApexAccounts::class)->addThirdStudent();
         $student = User::where('email', 'student@example.com')->firstOrFail();
         $question = Question::firstOrCreate(
             ['title' => 'Чӣ тавр дар PHP массивро аз рӯи арзиш ҷудо кунам?'],

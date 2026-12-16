@@ -58,7 +58,7 @@ class InstallationTest extends TestCase
     {
         config(['app.railway_domain' => 'student-qa-production.up.railway.app']);
         $this->artisan('apex:initialize')->assertSuccessful();
-        $this->assertDatabaseCount('users', 4);
+        $this->assertDatabaseCount('users', 5);
         $this->assertDatabaseCount('questions', 0);
         foreach (['student' => 'en', 'peer' => 'tj', 'moderator' => 'ru', 'admin' => 'ru'] as $alias => $locale) {
             $user = User::where('email', $alias.'@example.com')->sole();
@@ -69,8 +69,8 @@ class InstallationTest extends TestCase
         }
         $user->update(['email' => 'changed@example.test', 'password' => 'changed-password']);
         $this->artisan('apex:initialize')->assertSuccessful();
-        $this->assertDatabaseCount('users', 4);
-        $this->assertDatabaseCount('account_events', 4);
+        $this->assertDatabaseCount('users', 5);
+        $this->assertDatabaseCount('account_events', 5);
         $this->assertDatabaseMissing('users', ['email' => 'admin@example.com']);
         $this->assertTrue(password_verify('changed-password', $user->fresh()->password));
     }
@@ -88,11 +88,11 @@ class InstallationTest extends TestCase
         $this->assertNull($admin->fresh()->remember_token);
         $this->assertDatabaseMissing('sessions', ['id' => 'old']);
         $this->assertSame($other->password, $other->fresh()->password);
-        $this->assertDatabaseCount('users', 2);
+        $this->assertDatabaseCount('users', 3);
         $admin->refresh()->update(['password' => 'next-password']);
         $this->artisan('apex:initialize')->assertSuccessful();
         $this->assertSame($admin->password, $admin->fresh()->password);
-        $this->assertDatabaseCount('account_events', 2);
+        $this->assertDatabaseCount('account_events', 3);
     }
 
     public function test_apex_never_promotes_or_reactivates_an_existing_email(): void
@@ -101,10 +101,31 @@ class InstallationTest extends TestCase
         $existing = User::factory()->create(['email' => 'Admin@example.com', 'role' => 'student', 'status' => 'blocked']);
         $before = $existing->fresh()->getAttributes();
         $this->artisan('apex:initialize')->assertSuccessful();
-        $this->assertDatabaseCount('users', 4);
-        $this->assertDatabaseCount('account_events', 3);
+        $this->assertDatabaseCount('users', 5);
+        $this->assertDatabaseCount('account_events', 4);
         $this->assertDatabaseMissing('users', ['role' => 'admin']);
         $this->assertSame($before, $existing->fresh()->getAttributes());
+    }
+
+    public function test_existing_apex_demo_gets_a_third_student_once_using_normal_ranking(): void
+    {
+        config(['app.railway_domain' => 'student-qa-production.up.railway.app']);
+        DB::table('platform_settings')->insert(['key' => 'apex_original_accounts_v2', 'value' => '1']);
+        User::factory()->create(['name' => 'Demo Peer', 'reputation' => 0]);
+        User::factory()->create(['name' => 'Demo Student', 'reputation' => 0]);
+        $this->artisan('apex:initialize')->assertSuccessful();
+        $third = User::where('email', 'farid@example.com')->sole();
+        $this->assertSame(0, $third->reputation);
+        foreach (['all', 'week', 'month'] as $period) {
+            $this->get('/leaderboard?period='.$period)->assertOk()
+                ->assertSeeInOrder(['Demo Peer', 'Demo Student', 'Farid Karimov'])
+                ->assertViewHas('podium', fn ($podium) => $podium[2]->is($third));
+        }
+        $third->update(['email' => 'changed@example.test', 'status' => 'suspended']);
+        $this->artisan('apex:initialize')->assertSuccessful();
+        $this->assertDatabaseCount('users', 3);
+        $this->assertDatabaseMissing('users', ['email' => 'farid@example.com']);
+        $this->get('/leaderboard')->assertDontSee('Farid Karimov');
     }
 
     public function test_production_readiness_requires_built_entry_files_and_private_storage(): void

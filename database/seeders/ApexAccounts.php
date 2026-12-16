@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class ApexAccounts extends Seeder
 {
@@ -60,6 +61,35 @@ class ApexAccounts extends Seeder
                 ]);
                 User::findOrFail($id)->audit('apex_account_created');
             }
+        });
+
+        $this->addThirdStudent();
+    }
+
+    public function addThirdStudent(): void
+    {
+        if (! app()->environment('local', 'testing') && config('app.railway_domain') !== 'student-qa-production.up.railway.app') {
+            return;
+        }
+
+        DB::transaction(function () {
+            // Existing installations already have the original accounts marker.
+            if (! DB::table('platform_settings')->insertOrIgnore([
+                'key' => 'apex_third_student_v1', 'value' => '1',
+                'created_at' => now(), 'updated_at' => now(),
+            ])) {
+                return;
+            }
+
+            $email = 'farid@example.com';
+            if (User::whereRaw('lower(email) = ?', [$email])->exists()) {
+                return;
+            }
+
+            User::create([
+                'name' => 'Farid Karimov', 'email' => $email, 'role' => 'student',
+                'locale' => 'tj', 'status' => 'active', 'password' => Str::random(48),
+            ])->audit('apex_account_created');
         });
     }
 }

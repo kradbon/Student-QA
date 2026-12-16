@@ -95,10 +95,23 @@ try {
         }
     };
     await go('/');
-    await capture('home');
+    await capture('home',1280,true);
+    await capture('home-mobile',390,true);
+    await page.focus('.home-card summary');
+    await page.keyboard.press('Enter');
+    assert(await page.$('.home-card details[open]'));
+    await page.focus('.home-faq summary');
+    await page.keyboard.press('Space');
+    assert(await page.$('.home-faq details[open]'));
+    await scanWidths('expanded-home');
+    await go('/');
     await page.emulateMediaFeatures([{name:'prefers-color-scheme',value:'light'},{name:'prefers-reduced-motion',value:'reduce'}]);
     await page.waitForFunction(() => document.documentElement.dataset.theme === 'light');
-    await capture('home-light',1440);
+    await capture('home-light',1440,true);
+    await fill('.home-search input', 'binary');
+    await submit('.home-search button');
+    assert.equal(new URL(page.url()).searchParams.get('q'), 'binary');
+    assert(await page.$('main a[href$="/questions/2"]'));
     await go('/ready');
     assert(JSON.parse(await page.$eval('body',el=>el.innerText)).ready);
     await go('/');
@@ -118,6 +131,29 @@ try {
     await capture('feed');
     await capture('mobile',375);
     await scanWidths('feed');
+    const motion = '[data-podium-motion]';
+    const effects = () => page.$eval('main', main => main.getAnimations({subtree:true})
+        .filter(animation => animation instanceof CSSAnimation).map(animation => animation.animationName));
+    await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'no-preference'}]);
+    await go('/leaderboard');
+    assert.deepEqual(await page.$$eval('.podium-card__name', names => names.map(el => el.textContent.trim())),
+        ['Demo Peer','Demo Student','Farid Karimov']);
+    assert((await effects()).includes('crown-float'));
+    assert((await effects()).includes('leader-reflection'));
+    await page.focus(motion);
+    assert(await page.$('[data-podium-motion]:focus'));
+    await page.keyboard.press('Space');
+    await page.waitForSelector('main:not(.podium-running) [data-podium-motion]', {timeout:3000});
+    assert.deepEqual(await effects(), []);
+    await go('/leaderboard?period=month');
+    assert(await page.$eval(motion, button => button.getAttribute('aria-label') === button.dataset.resume));
+    assert.deepEqual(await effects(), []);
+    await page.focus(motion);
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('main.podium-running [data-podium-motion]', {timeout:3000});
+    assert(await page.$eval(motion, button => button.getAttribute('aria-label') === button.dataset.pause));
+    assert((await effects()).includes('crown-float'));
+    await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
     await go('/register');
     await capture('register',375);
     await go('/login');
@@ -144,31 +180,11 @@ try {
     await capture('profile',390);
     await scanWidths('profile');
     await go('/leaderboard?period=week');
-    const motion = '[data-podium-motion]';
-    const effects = () => page.$eval('main', main => main.getAnimations({subtree:true})
-        .filter(animation => animation instanceof CSSAnimation).map(animation => animation.animationName));
     assert(await page.$eval(motion, button => !button.getClientRects().length));
     assert.deepEqual(await effects(), []);
     await capture('weekly',1280,true);
     await capture('weekly-mobile',320,true);
     await scanWidths('weekly');
-    await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'no-preference'}]);
-    await go('/leaderboard');
-    assert.deepEqual(await page.$$eval('.podium-card__name', names => names.map(el => el.textContent.trim())),
-        ['Zarina Karimova','Demo Peer','Demo Student']);
-    assert((await effects()).includes('crown-float'));
-    assert((await effects()).includes('leader-reflection'));
-    await page.focus(motion);
-    await page.keyboard.press('Space');
-    assert.deepEqual(await effects(), []);
-    await go('/leaderboard?period=month');
-    assert(await page.$eval(motion, button => button.getAttribute('aria-label') === button.dataset.resume));
-    assert.deepEqual(await effects(), []);
-    await page.focus(motion);
-    await page.keyboard.press('Enter');
-    assert(await page.$eval(motion, button => button.getAttribute('aria-label') === button.dataset.pause));
-    assert((await effects()).includes('crown-float'));
-    await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);
     await page.setViewport({width:320,height:850});
     await go('/leaderboard?period=week');
     await fill('#leaderboard-search','Missing');

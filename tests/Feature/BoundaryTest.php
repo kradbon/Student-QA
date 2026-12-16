@@ -137,7 +137,7 @@ class BoundaryTest extends TestCase
 
     public function test_new_translation_catalogues_have_the_same_nonempty_keys(): void
     {
-        foreach (['study', 'paths', 'topics', 'errors', 'revisions', 'apex', 'validation'] as $catalogue) {
+        foreach (['study', 'paths', 'topics', 'errors', 'revisions', 'apex', 'landing', 'validation'] as $catalogue) {
             $english = require resource_path("lang/en/$catalogue.php");
             foreach (['ru', 'tj'] as $locale) {
                 $messages = require resource_path("lang/$locale/$catalogue.php");
