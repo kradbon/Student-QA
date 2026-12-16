@@ -15,6 +15,7 @@ class InstallationTest extends TestCase
 
     public function test_first_launch_creates_only_subjects_and_preserves_customizations_on_restart(): void
     {
+        config(['app.railway_domain' => 'another-service.up.railway.app']);
         $this->artisan('apex:initialize')->expectsOutputToContain('No active administrator')->assertSuccessful();
         $this->assertDatabaseCount('users', 0);
         $this->assertDatabaseCount('questions', 0);
@@ -50,6 +51,39 @@ class InstallationTest extends TestCase
         ])->assertRedirect()->assertSessionHasNoErrors();
         $this->post('/logout');
         $this->get('/')->assertOk()->assertSee($question->title);
+    }
+
+    public function test_apex_accounts_are_created_once_without_reusing_the_local_demo_password(): void
+    {
+        config(['app.railway_domain' => 'student-qa-production.up.railway.app']);
+        $this->artisan('apex:initialize')->assertSuccessful();
+        $this->assertDatabaseCount('users', 4);
+        $this->assertDatabaseCount('questions', 0);
+        foreach (['student' => 'en', 'peer' => 'tj', 'moderator' => 'ru', 'admin' => 'ru'] as $alias => $locale) {
+            $user = User::where('email', $alias.'@example.com')->sole();
+            $this->assertSame($alias === 'peer' ? 'student' : $alias, $user->role);
+            $this->assertSame($locale, $user->locale);
+            $this->assertSame('active', $user->status);
+            $this->assertFalse(password_verify('password', $user->password));
+        }
+        $user->update(['email' => 'changed@example.test', 'password' => 'changed-password']);
+        $this->artisan('apex:initialize')->assertSuccessful();
+        $this->assertDatabaseCount('users', 4);
+        $this->assertDatabaseCount('account_events', 4);
+        $this->assertDatabaseMissing('users', ['email' => 'admin@example.com']);
+        $this->assertTrue(password_verify('changed-password', $user->fresh()->password));
+    }
+
+    public function test_apex_never_promotes_or_reactivates_an_existing_email(): void
+    {
+        config(['app.railway_domain' => 'student-qa-production.up.railway.app']);
+        $existing = User::factory()->create(['email' => 'Admin@example.com', 'role' => 'student', 'status' => 'blocked']);
+        $before = $existing->fresh()->getAttributes();
+        $this->artisan('apex:initialize')->assertSuccessful();
+        $this->assertDatabaseCount('users', 4);
+        $this->assertDatabaseCount('account_events', 3);
+        $this->assertDatabaseMissing('users', ['role' => 'admin']);
+        $this->assertSame($before, $existing->fresh()->getAttributes());
     }
 
     public function test_production_readiness_requires_built_entry_files_and_private_storage(): void

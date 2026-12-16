@@ -2,6 +2,7 @@
 
 return [
     'release' => env('RAILWAY_GIT_COMMIT_SHA'),
+    'railway_domain' => env('RAILWAY_PUBLIC_DOMAIN'),
 
     /*
     |--------------------------------------------------------------------------

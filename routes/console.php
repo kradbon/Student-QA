@@ -3,6 +3,7 @@
 use App\Models\Category;
 use App\Models\User;
 use App\Services\PostAttachments;
+use Database\Seeders\ApexAccounts;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -62,10 +63,11 @@ Artisan::command('apex:initialize', function () {
             Category::firstOrCreate(['slug' => $slug], ['name' => $name, 'is_active' => true]);
         }
     }
+    app(ApexAccounts::class)->run();
     if (! DB::table('users')->where('role', 'admin')->where('status', 'active')->exists()) {
         $this->warn('No active administrator. Use apex:admin in the service console to create one.');
     }
-})->purpose('Initialize subjects for an empty installation without provisioning demo accounts');
+})->purpose('Initialize subjects and restore original users once on the Apex demo service');
 
 Artisan::command('apex:admin', function () {
     $email = $this->ask('New administrator email');
