@@ -68,11 +68,14 @@
 .home-subjects a > svg { margin-left: auto; color: var(--muted); transform: rotate(-40deg); }
 .home-symbol {
     display: grid; place-items: center; flex: none; width: 48px; height: 48px;
-    border-radius: 13px; letter-spacing: -.04em; background: #ffdec2; color: #752d0d; font-size: 21px;
+    border-radius: 14px; background: #e9e2ff;
 }
-.home-subjects a:nth-child(3n+2) .home-symbol { background: #e4ddff; color: #503291; }
-.home-subjects a:nth-child(3n) .home-symbol { background: #c8f2de; color: #135841; }
-.home-subjects a:nth-child(n+4) .home-symbol { border-radius: 50%; }
+.home-symbol svg { width: 75%; height: 75%; }
+.home-symbol[data-subject="programming"] { background: #ffe2cb; }
+.home-symbol[data-subject="languages"] { background: #cdf4e3; }
+.home-symbol[data-subject="mathematics"] { background: #fff0bd; }
+.home-symbol[data-subject="physics"] { background: #d6ebff; }
+.home-symbol[data-subject="all"] { background: #ffdfdf; }
 .home-discussions { align-items: start; }
 .home-discussions > div:has(.home-first) { align-self: center; }
 .home-first p { margin: 12px 0; max-width: 44ch; }
@@ -164,7 +167,7 @@
     .home-counts dd { font-size: 30px; }
     .home-counts dt { font-size: 14px; }
     .home-subjects { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-    .home-symbol { width: 40px; height: 40px; font-size: 18px; }
+    .home-symbol { width: 40px; height: 40px; border-radius: 12px; }
     .home-search { padding: 6px; }
     .home-search > svg { display: none; }
     .home-shortcuts { gap: 4px 12px; }

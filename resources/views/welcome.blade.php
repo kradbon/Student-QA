@@ -33,18 +33,22 @@
         <section>
             <div class="home-heading">
                 <h2>{{ __('landing.subjects') }}</h2>
-                <a class="study-link" href="{{ route('atlas') }}">{{ __('topics.atlas') }} <x-nav-icon name="arrow"/></a>
+                <a class="study-link" href="{{ route('atlas') }}"><x-nav-icon name="map"/>{{ __('topics.atlas') }} <x-nav-icon name="arrow"/></a>
             </div>
             <div class="home-subjects">
                 @foreach($topics as $topic)
                     <a href="{{ route('questions.index', ['category' => $topic->id]) }}">
-                        <span class="home-symbol" aria-hidden="true">{{ ['programming' => '</>', 'mathematics' => '∑', 'physics' => 'λ', 'languages' => 'Aa'][$topic->slug] ?? '#' }}</span>
+                        <x-subject-icon :subject="$topic->slug"/>
                         {{ $topic->name }}
                         <x-nav-icon name="arrow"/>
                     </a>
                 @endforeach
                 @if($topics->count() < 6)
-                    <a href="{{ route('community.tags') }}"><span class="home-symbol"><x-nav-icon name="dashboard"/></span>{{ __('landing.all_subjects') }}<x-nav-icon name="arrow"/></a>
+                    <a href="{{ route('community.tags') }}">
+                        <x-subject-icon subject="all"/>
+                        {{ __('landing.all_subjects') }}
+                        <x-nav-icon name="arrow"/>
+                    </a>
                 @endif
             </div>
         </section>
