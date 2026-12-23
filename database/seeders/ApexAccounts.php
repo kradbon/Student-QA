@@ -19,7 +19,7 @@ class ApexAccounts extends Seeder
 
     public function run(): void
     {
-        if (config('app.railway_domain') !== 'student-qa-production.up.railway.app') {
+        if (config('app.demo_accounts') !== true) {
             return;
         }
 
@@ -68,7 +68,7 @@ class ApexAccounts extends Seeder
 
     public function addThirdStudent(): void
     {
-        if (! app()->environment('local', 'testing') && config('app.railway_domain') !== 'student-qa-production.up.railway.app') {
+        if (! app()->environment('local', 'testing') && config('app.demo_accounts') !== true) {
             return;
         }
 

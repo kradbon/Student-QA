@@ -7,29 +7,57 @@ use App\Models\AnswerAttachment;
 use App\Models\Question;
 use App\Models\QuestionAttachment;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 
 class PostAttachments
 {
+    public static function rules(PlatformSettingsService $settings, int $available = 3): array
+    {
+        $limits = ['sometimes', 'array', 'max:'.$available];
+        if (config('filesystems.database_uploads')) {
+            $limits[] = function ($attribute, $files, $fail) {
+                $total = collect($files)->sum(fn ($file) => $file instanceof UploadedFile && $file->isValid() ? $file->getSize() : 0);
+                if ($total > 4 * 1024 * 1024) {
+                    $fail(__('messages.attachment_total'));
+                }
+            };
+        }
+
+        return [
+            'attachments' => $limits,
+            'attachments.*' => ['file', 'mimes:jpg,jpeg,png,pdf,txt,doc,docx,zip', 'extensions:jpg,jpeg,png,pdf,txt,doc,docx,zip', 'max:'.($settings->uploadMaxMb() * 1024)],
+        ];
+    }
+
     public static function store(Request $request, Question|Answer $post): void
     {
         $folder = $post instanceof Question ? 'question-attachments' : 'answer-attachments';
         foreach ($request->file('attachments', []) as $file) {
-            $path = $file->store($folder, 'local');
+            $database = config('filesystems.database_uploads');
+            $path = $database ? $file->hashName($folder) : $file->store($folder, 'local');
             if (! $path) {
                 throw new RuntimeException('Private attachment storage failed.');
             }
-            DB::afterRollBack(fn () => self::remove($path));
-            $post->attachments()->create([
+            if (! $database) {
+                DB::afterRollBack(fn () => self::remove($path));
+            }
+            $attachment = $post->attachments()->create([
                 'user_id' => $request->user()->id,
-                'disk' => 'local',
+                'disk' => $database ? 'database' : 'local',
                 'path' => $path,
                 'original_name' => $file->getClientOriginalName(),
                 'mime_type' => $file->getMimeType() ?: 'application/octet-stream',
                 'size' => $file->getSize(),
             ]);
+            if ($database) {
+                DB::table('upload_contents')->insert([
+                    $attachment->getForeignKey() => $attachment->id,
+                    'base64' => base64_encode($file->get()),
+                ]);
+            }
         }
     }
 

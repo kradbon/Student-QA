@@ -3,10 +3,12 @@
 use App\Models\Answer;
 use App\Models\Question;
 use App\Models\User;
+use App\Services\PostAttachments;
 use App\Services\QuestionSearch;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\Process\Process;
@@ -82,7 +84,7 @@ function race(string $name, $row, array $requests, array $expected): void
 
 check(DB::select('SHOW TABLES') === [], 'The schema must be empty.');
 check(Artisan::call('migrate', ['--no-interaction' => true]) === 0, Artisan::output());
-$files = glob(database_path('migrations/2026_12_15_*.php'));
+$files = glob(database_path('migrations/2026_12_*.php'));
 foreach (array_reverse($files) as $file) {
     (require $file)->down();
 }
@@ -152,4 +154,16 @@ foreach (['PHP', 'ҷу'] as $term) {
     }
     echo $term.' mean '.round((hrtime(true) - $start) / 5000000, 2).' ms, access '.implode(',', array_column($plan, 'type')).PHP_EOL;
 }
+check(config('filesystems.database_uploads'), 'Database uploads disabled.');
+$bytes = str_repeat('0123456789abcdef', 262144);
+$request = Request::create('/questions', 'POST', files: [
+    'attachments' => [UploadedFile::fake()->createWithContent('sample.txt', $bytes)],
+]);
+$request->setUserResolver(fn () => $question->author);
+DB::transaction(fn () => PostAttachments::store($request, $question));
+DB::disconnect();
+check(base64_decode(DB::table('upload_contents')->where('question_attachment_id', $question->attachments()->sole()->id)->value('base64')) === $bytes,
+    'Database upload did not survive reconnect.');
+echo "4 MiB database attachment survived reconnect.\n";
+
 echo "Scenarios passed.\n";

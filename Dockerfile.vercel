@@ -1,0 +1,49 @@
+FROM php:8.5-apache-bookworm AS web
+RUN php -r 'exit(extension_loaded("pdo_sqlite") ? 0 : 1);' \
+    && a2enmod rewrite \
+    && sed -i 's|DocumentRoot /var/www/html|DocumentRoot /var/www/html/public|' /etc/apache2/sites-available/000-default.conf \
+    && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
+    && printf 'variables_order = "EGPCS"\nupload_max_filesize = 4M\npost_max_size = 5M\nexpose_php = Off\n' > "$PHP_INI_DIR/conf.d/apex.ini"
+WORKDIR /var/www/html
+
+FROM web AS backend
+COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
+RUN apt-get update && apt-get install -y --no-install-recommends unzip
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --prefer-dist --no-scripts --no-autoloader --no-interaction
+COPY app app
+COPY bootstrap/app.php bootstrap/providers.php bootstrap/
+COPY config config
+COPY database/migrations database/migrations
+COPY database/seeders database/seeders
+COPY routes routes
+COPY resources resources
+COPY artisan ./
+COPY public public
+RUN mkdir -p bootstrap/cache storage/framework/views storage/logs \
+    && COMPOSER_ALLOW_SUPERUSER=1 composer dump-autoload --no-dev --optimize --no-interaction \
+    && composer check-platform-reqs --no-dev \
+    && test -s bootstrap/cache/packages.php && test -s bootstrap/cache/services.php
+
+FROM node:24-bookworm-slim AS frontend
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --include=dev
+COPY --from=backend /var/www/html/vendor/laravel/framework/src/Illuminate/Pagination/resources/views vendor/laravel/framework/src/Illuminate/Pagination/resources/views
+COPY resources resources
+COPY vite.config.js ./
+RUN npm run build && test -s public/build/manifest.json
+
+FROM web
+COPY --from=backend /var/www/html/ ./
+COPY --from=frontend /app/public/build public/build
+COPY scripts/vercel-start.sh /usr/local/bin/vercel-start
+ENV APP_ENV=production APP_DEBUG=false APP_NAME="Student Q&A" \
+    LOG_CHANNEL=stderr LOG_LEVEL=warning TRUSTED_PROXIES=* \
+    DB_CONNECTION=sqlite DB_DATABASE=/tmp/apex/data/apex.sqlite \
+    SESSION_DRIVER=database SESSION_SECURE_COOKIE=true CACHE_STORE=database \
+    QUEUE_CONNECTION=sync APEX_DATABASE_UPLOADS=true LARAVEL_STORAGE_PATH=/tmp/apex
+RUN grep -q "DocumentRoot /var/www/html/public" /etc/apache2/sites-available/000-default.conf \
+    && test -f public/.htaccess && command -v su && apache2ctl configtest
+EXPOSE 80
+CMD ["sh", "/usr/local/bin/vercel-start"]

@@ -9,11 +9,11 @@
 
 ## Traceability
 
-Paths in the Files column refer to controllers, services, resources and tests in the Laravel tree. Migration numbers are the hour prefix of the six 2026_12_15 files.
+Paths in the Files column refer to controllers, services, resources and tests in the Laravel tree. Migration numbers use the hour prefix of the 2026_12_15 files unless dated explicitly.
 
 | Scope | Files | Migration | Access | Evidence | State |
 |---|---|---|---|---|---|
-| P0 startup, nested visibility, review conflicts, last-admin races | railway.toml, DatabaseSeeder, AttachmentController, ModerationController, Admin/UserController, ProtectResponses | none | policies and locked actor/target | BoundaryTest, PathTest, PlatformWorkflowTest, tests/MySQL | SQLite and selected MySQL races verified |
+| P0 startup, nested visibility, review conflicts, last-admin races | Dockerfile.vercel, DatabaseSeeder, AttachmentController, ModerationController, Admin/UserController, ProtectResponses | none | policies and locked actor/target | BoundaryTest, PathTest, PlatformWorkflowTest, tests/MySQL | SQLite and selected MySQL races verified |
 | P0 edit comparisons, closed restoration, attachment cleanup | RevisionController, PostRevisions, PostAttachments, ModerationController, routes/console.php | 05 | author or staff history, locked writes, operator cleanup | PostIntegrityTest, screens/revisions | implemented |
 | P1 navigation, keyboard, responsive reading, themes | layouts, components, study.css, app.js | none | rendered role links | screens/home-light, mobile, thread, solved-dark | implemented |
 | P1 public, discovery and editor | LandingController, QuestionController, SaveQuestionRequest, PostMarkup, editor.js | 02, 03 | student post, owner/admin edit, signed preview | BoundaryTest, screens/composer, feed-tj | implemented |
@@ -24,6 +24,7 @@ Paths in the Files column refer to controllers, services, resources and tests in
 | P3 bookmarks, notes, JSON export and recall | StudyController, StudyItem, views/study, save-post | 01 | owner via student middleware | StudyTest, screens/library, review | implemented |
 | P3 curated question paths | PathController, LearningPath, community/paths | 04 | staff publish/archive, self progress | PathTest, screens/paths | implemented with sequential steps |
 | P4 integrations | no provider, consent or shared cache enabled | none | disabled | no external calls | deferred |
+| P5 Vercel deployment | Dockerfile.vercel, scripts/vercel-start.sh, PostAttachments, AvatarController | 2026_12_23 | private attachments, public avatars | DatabaseUploadsTest, tests/MySQL | live verification pending |
 | P5 verification | tests/Feature, tests/Browser, tests/MySQL, docs/apex | all | disposable SQLite and MySQL 8.4.3 | quality-report.md | local checks passed, hosting pending |
 
 ## Workstream status in priority order

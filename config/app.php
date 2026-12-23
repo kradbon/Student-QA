@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'release' => env('RAILWAY_GIT_COMMIT_SHA'),
-    'railway_domain' => env('RAILWAY_PUBLIC_DOMAIN'),
+    'release' => env('VERCEL_GIT_COMMIT_SHA'),
+    'demo_accounts' => env('APEX_DEMO_ACCOUNTS', false) === true,
 
     /*
     |--------------------------------------------------------------------------

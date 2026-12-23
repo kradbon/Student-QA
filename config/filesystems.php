@@ -14,6 +14,7 @@ return [
     */
 
     'default' => env('FILESYSTEM_DISK', 'local'),
+    'database_uploads' => env('APEX_DATABASE_UPLOADS', true) === true,
 
     /*
     |--------------------------------------------------------------------------

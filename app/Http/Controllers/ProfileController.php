@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -32,13 +33,15 @@ class ProfileController extends Controller
         $user = $request->user();
         abort_if($user->email_challenge && $user->email !== $data['email'], 409);
         $oldAvatar = $user->avatar_path;
-        unset($data['remove_avatar']);
+        $avatar = $request->file('avatar');
+        $database = config('filesystems.database_uploads');
+        unset($data['remove_avatar'], $data['avatar']);
         unset($data['current_password'], $data['password_confirmation']);
         if (blank($data['password'] ?? null)) {
             unset($data['password']);
         }
-        if ($request->hasFile('avatar')) {
-            $data['avatar_path'] = $request->file('avatar')->store('avatars', 'public');
+        if ($avatar) {
+            $data['avatar_path'] = $database ? $avatar->hashName('avatars') : $avatar->store('avatars', 'public');
         } elseif ($request->boolean('remove_avatar')) {
             $data['avatar_path'] = null;
         }
@@ -57,11 +60,21 @@ class ProfileController extends Controller
             $user->audit('password_changed');
             Password::deleteToken($user);
         }
-        $user->update($data);
+        DB::transaction(function () use ($user, $data, $database, $avatar) {
+            $user->update($data);
+            if (array_key_exists('avatar_path', $data)) {
+                $contents = DB::table('upload_contents')->where('user_id', $user->id);
+                if ($database && $avatar) {
+                    $contents->updateOrInsert(['user_id' => $user->id], ['base64' => base64_encode($avatar->get())]);
+                } else {
+                    $contents->delete();
+                }
+            }
+        });
         if (isset($data['password'])) {
             $request->session()->regenerate();
         }
-        if ($oldAvatar && $oldAvatar !== $user->avatar_path) {
+        if (! $database && $oldAvatar && $oldAvatar !== $user->avatar_path) {
             Storage::disk('public')->delete($oldAvatar);
         }
         $request->session()->put('locale', $data['locale']);

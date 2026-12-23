@@ -16,7 +16,8 @@ class PlatformSettingsController extends Controller
             'settings' => [
                 'default_locale' => $settings->get('default_locale', 'ru'),
                 'registration_open' => $settings->get('registration_open', '1') === '1',
-                'upload_max_mb' => $settings->get('upload_max_mb', '5'),
+                'upload_max_mb' => $settings->uploadMaxMb(),
+                'upload_ceiling_mb' => $settings->uploadCeilingMb(),
             ],
         ]);
     }
@@ -26,7 +27,7 @@ class PlatformSettingsController extends Controller
         $data = $request->validate([
             'default_locale' => ['required', 'in:tj,ru,en'],
             'registration_open' => ['required', 'in:0,1'],
-            'upload_max_mb' => ['required', 'integer', 'min:1', 'max:20'],
+            'upload_max_mb' => ['required', 'integer', 'min:1', 'max:'.$settings->uploadCeilingMb()],
         ]);
 
         foreach ($data as $key => $value) {

@@ -31,6 +31,7 @@ return [
     'answers' => 'Answers', 'by' => 'by', 'views' => 'views', 'no_questions' => 'No questions found', 'no_questions_help' => 'Try another search or category.',
     'edit_question' => 'Edit question', 'question_help' => 'Write a clear question and include enough detail.', 'question_title' => 'Title', 'details' => 'Details',
     'possible_duplicates' => 'Similar questions', 'category' => 'Category', 'choose_category' => 'Choose a category', 'attachments' => 'Attachments',
+    'attachment_total' => 'All attachments together must be 4 MB or less.',
     'attachment_help' => 'Up to 3 files, :max MB each: JPG, PNG, PDF, TXT, DOC, DOCX or ZIP.', 'cancel' => 'Cancel', 'save_changes' => 'Save changes',
     'submit_question' => 'Submit for review', 'question_status' => 'Status', 'status_pending' => 'Pending review', 'status_published' => 'Published',
     'status_rejected' => 'Rejected', 'status_closed' => 'Closed', 'accepted_answer' => 'Accepted answer', 'upvote' => '▲ Vote', 'downvote' => '▼ Vote',

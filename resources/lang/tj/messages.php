@@ -36,6 +36,7 @@ return [
     'edit_question' => 'Таҳрири савол', 'question_help' => 'Саволро равшан нависед ва маълумоти кофӣ илова кунед.',
     'question_title' => 'Сарлавҳа', 'details' => 'Тавсиф', 'possible_duplicates' => 'Саволҳои монанд',
     'category' => 'Бахш', 'choose_category' => 'Бахшро интихоб кунед', 'attachments' => 'Замимаҳо',
+    'attachment_total' => 'Ҳаҷми умумии замимаҳо набояд аз 4 МБ зиёд бошад.',
     'attachment_help' => 'То 3 файл, ҳар кадом то :max МБ: JPG, PNG, PDF, TXT, DOC, DOCX ё ZIP.',
     'cancel' => 'Бекор кардан', 'save_changes' => 'Тағйиротро нигоҳ дор', 'submit_question' => 'Барои баррасӣ фиристодан',
     'question_status' => 'Вазъият', 'status_pending' => 'Дар интизори баррасӣ', 'status_published' => 'Нашршуда',

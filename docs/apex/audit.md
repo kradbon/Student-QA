@@ -6,7 +6,7 @@ The second pass located MySQL 8.4.3 in Laragon, outside PATH. See the isolated r
 
 ## Findings
 
-- Railway forced SQLite and ran a credential-resetting demo seeder at every boot. Startup no longer seeds. Audit existing demo identities and replace the tracked database with provisioned persistent storage before deployment. No snapshot opened or rewritten here.
+- The old startup script forced SQLite and ran a credential-resetting demo seeder at every boot. Startup no longer seeds. Audit existing demo identities and replace the tracked database with provisioned persistent storage before deployment. No snapshot opened or rewritten here.
 - Answer attachment and reporting checks lacked one level of visibility. Hidden answers and hidden parents need independent enforcement. The generic question route intercepted /questions/create. Stored notification links needed a local destination allowlist.
 - Acceptance retries sent duplicate notifications. Account role and review checks could race. The existing reputation table is a mutable balance per event, with a unique key, +10 / −2 votes and +15 acceptance. The question owns the single accepted answer pointer. SQL does not guarantee it belongs to the same parent.
 - The guest landing mixed fixture headings with real records. The feed repeated the first records and called all topics followed. There is a category FK and no independent tag system. The browser loaded the Vite entry rather than the standalone lab script.

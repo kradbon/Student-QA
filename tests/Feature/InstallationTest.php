@@ -16,7 +16,7 @@ class InstallationTest extends TestCase
 
     public function test_first_launch_creates_only_subjects_and_preserves_customizations_on_restart(): void
     {
-        config(['app.railway_domain' => 'another-service.up.railway.app']);
+        $this->assertFalse(config('app.demo_accounts'));
         $this->artisan('apex:initialize')->expectsOutputToContain('No active administrator')->assertSuccessful();
         $this->assertDatabaseCount('users', 0);
         $this->assertDatabaseCount('questions', 0);
@@ -54,9 +54,45 @@ class InstallationTest extends TestCase
         $this->get('/')->assertOk()->assertSee($question->title);
     }
 
+    public function test_demo_students_can_publish_through_moderation_then_answer_and_vote(): void
+    {
+        config([
+            'app.demo_accounts' => true, 'filesystems.database_uploads' => true,
+            'cache.default' => 'database', 'session.driver' => 'database',
+        ]);
+        $this->artisan('apex:initialize')->assertSuccessful();
+        $student = User::where('email', 'student@example.com')->sole();
+        $peer = User::where('email', 'peer@example.com')->sole();
+        $moderator = User::where('role', 'moderator')->sole();
+
+        $this->actingAs($student)->post(route('questions.store'), [
+            'title' => 'Why does a stack return the last item?',
+            'body' => 'Can someone explain this with a short example?',
+            'category_id' => Category::where('slug', 'programming')->sole()->id,
+        ])->assertSessionHasNoErrors()->assertRedirect();
+        $question = Question::sole();
+        $this->assertSame('pending', $question->status);
+        $this->post('/logout')->assertRedirect();
+        $this->actingAs($peer)->get(route('questions.show', $question))->assertForbidden();
+        $this->post('/logout')->assertRedirect();
+        $this->actingAs($moderator)->post(route('moderator.questions.review', [$question, 'approve']), [
+            'case_version' => $question->case_version, 'revision' => $question->revisionToken(),
+        ])->assertSessionHasNoErrors()->assertRedirect();
+        $this->assertSame('published', $question->refresh()->status);
+        $this->post('/logout')->assertRedirect();
+        $this->actingAs($peer)->get('/questions')->assertOk()->assertSee($question->title);
+        $this->post(route('answers.store', $question), ['body' => 'Push A then B. The first pop gives B.'])
+            ->assertSessionHasNoErrors()->assertRedirect();
+        $this->post(route('questions.vote', $question), ['value' => 1])->assertRedirect();
+        $this->artisan('apex:initialize')->assertSuccessful();
+        $this->assertSame(1, $question->answers()->count());
+        $this->assertSame(1, $question->votes()->count());
+        $this->assertGreaterThan(0, $student->fresh()->reputation);
+    }
+
     public function test_apex_accounts_are_created_once_and_later_edits_are_preserved(): void
     {
-        config(['app.railway_domain' => 'student-qa-production.up.railway.app']);
+        config(['app.demo_accounts' => true]);
         $this->artisan('apex:initialize')->assertSuccessful();
         $this->assertDatabaseCount('users', 5);
         $this->assertDatabaseCount('questions', 0);
@@ -77,7 +113,7 @@ class InstallationTest extends TestCase
 
     public function test_existing_demo_passwords_rotate_once_and_only_for_provisioned_users(): void
     {
-        config(['app.railway_domain' => 'student-qa-production.up.railway.app']);
+        config(['app.demo_accounts' => true]);
         DB::table('platform_settings')->insert(['key' => 'apex_original_accounts_v1', 'value' => '1']);
         $admin = User::factory()->create(['email' => 'admin@example.com', 'role' => 'admin']);
         $admin->audit('apex_account_created');
@@ -97,7 +133,7 @@ class InstallationTest extends TestCase
 
     public function test_apex_never_promotes_or_reactivates_an_existing_email(): void
     {
-        config(['app.railway_domain' => 'student-qa-production.up.railway.app']);
+        config(['app.demo_accounts' => true]);
         $existing = User::factory()->create(['email' => 'Admin@example.com', 'role' => 'student', 'status' => 'blocked']);
         $before = $existing->fresh()->getAttributes();
         $this->artisan('apex:initialize')->assertSuccessful();
@@ -109,7 +145,7 @@ class InstallationTest extends TestCase
 
     public function test_existing_apex_demo_gets_a_third_student_once_using_normal_ranking(): void
     {
-        config(['app.railway_domain' => 'student-qa-production.up.railway.app']);
+        config(['app.demo_accounts' => true]);
         DB::table('platform_settings')->insert(['key' => 'apex_original_accounts_v2', 'value' => '1']);
         User::factory()->create(['name' => 'Demo Peer', 'reputation' => 0]);
         User::factory()->create(['name' => 'Demo Student', 'reputation' => 0]);

@@ -13,8 +13,18 @@ class ReadinessController extends Controller
         try {
             DB::table('users')->select('email_challenge')->limit(1)->get();
             DB::table('questions')->select('case_version', 'revision_number')->limit(1)->get();
-            $ready = $this->writableDirectory(config('filesystems.disks.local.root'))
-                && $this->writableDirectory(storage_path('framework/views'));
+            $ready = $this->writableDirectory(storage_path('framework/views'));
+            if (config('filesystems.database_uploads')) {
+                DB::table('upload_contents')->select('user_id', 'question_attachment_id', 'answer_attachment_id', 'base64')->limit(0)->get();
+            } else {
+                $ready = $ready && $this->writableDirectory(config('filesystems.disks.local.root'));
+            }
+            if (config('session.driver') === 'database') {
+                DB::connection(config('session.connection'))->table(config('session.table'))->select('id')->limit(0)->get();
+            }
+            if (config('cache.default') === 'database') {
+                DB::connection(config('cache.stores.database.connection'))->table(config('cache.stores.database.table'))->select('key')->limit(0)->get();
+            }
             if ($ready && app()->environment('production')) {
                 // Resolve the same key and cipher used for session cookies.
                 app('encrypter');

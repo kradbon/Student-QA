@@ -7,6 +7,16 @@ use Illuminate\Support\Facades\Cache;
 
 class PlatformSettingsService
 {
+    public function uploadCeilingMb(): int
+    {
+        return config('filesystems.database_uploads') ? 4 : 20;
+    }
+
+    public function uploadMaxMb(): int
+    {
+        return max(1, min($this->uploadCeilingMb(), (int) $this->get('upload_max_mb', '5')));
+    }
+
     public function get(string $key, mixed $default = null): mixed
     {
         return Cache::remember('platform-setting:'.$key, 60, fn () => PlatformSetting::where('key', $key)->value('value') ?? $default);

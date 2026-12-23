@@ -1,6 +1,14 @@
 import './bootstrap';
 import './editor';
 
+document.querySelectorAll('input[type=file][data-total-limit]').forEach(input => {
+    input.addEventListener('change', () => {
+        const size = Array.from(input.files).reduce((total, file) => total + file.size, 0);
+        input.setCustomValidity(size > 4 * 1024 * 1024 ? input.dataset.totalLimit : '');
+        if (!input.validity.valid) input.reportValidity();
+    });
+});
+
 const root = document.documentElement;
 const main = document.querySelector('main');
 const system = matchMedia('(prefers-color-scheme: dark)');

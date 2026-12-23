@@ -1,4 +1,4 @@
-# Project Apex · 16 December 2026
+# Project Apex · 23 December 2026
 
 ## Landing page and third student
 
@@ -12,4 +12,6 @@ The leaderboard now shows numbered podium cards, a first-place crest and a persi
 
 The pre-release checkpoint is a6c57ed. The new tests and the full browser workflow passed, including path progress and the narrow weekly leaderboard. See [quality evidence](quality-report.md), [remaining work](roadmap.md), [permissions](permissions.md) and [installation and recovery](architecture.md).
 
-The Railway startup script initializes a separate database and creates subjects when needed. The original demo service provisions three students, a moderator and an administrator. See [installation and recovery](architecture.md). Confirm durable storage before relying on it for real records. The checkout SQLite snapshot, local backup bundle and unrelated coursework are excluded from this change.
+## Vercel deployment
+
+[Vercel demo setup](vercel.md) covers automatic SQLite initialization, role access and file uploads. Each Vercel instance has its own temporary data. Local development uses database/apex.sqlite. InstallationTest covers submission, moderation, an answer and a vote with the Apex demo accounts. Live hosting remains unverified.

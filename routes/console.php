@@ -20,7 +20,11 @@ Artisan::command('apex:preflight', function () {
     $root = realpath(config('filesystems.disks.local.root'));
     $publicRoots = array_filter(array_map('realpath', [public_path(), ...array_values(config('filesystems.links', []))]));
     $exposed = array_any($publicRoots, fn ($path) => str_starts_with($root.DIRECTORY_SEPARATOR, $path.DIRECTORY_SEPARATOR));
-    if (! $root || ! is_writable($root) || $exposed) {
+    if (config('filesystems.database_uploads')) {
+        if (! DB::getSchemaBuilder()->hasTable('upload_contents')) {
+            $issues[] = 'Run the upload contents migration.';
+        }
+    } elseif (! $root || ! is_writable($root) || $exposed) {
         $issues[] = 'Check private attachment directory permissions and public links.';
     }
     $db = DB::connection();
@@ -36,7 +40,7 @@ Artisan::command('apex:preflight', function () {
     foreach ($issues as $issue) {
         $this->error($issue);
     }
-    $this->info('Verify ingress trust, volume persistence and backup recovery separately.');
+    $this->info('Verify ingress trust, persistent storage and backup recovery separately.');
 
     return $issues ? 1 : 0;
 })->purpose('Read-only checks of release configuration and demo accounts after migrations');
@@ -67,7 +71,7 @@ Artisan::command('apex:initialize', function () {
     if (! DB::table('users')->where('role', 'admin')->where('status', 'active')->exists()) {
         $this->warn('No active administrator. Use apex:admin in the service console to create one.');
     }
-})->purpose('Initialize subjects and restore original users once on the Apex demo service');
+})->purpose('Initialize subjects and optionally provision Apex demo accounts once');
 
 Artisan::command('apex:admin', function () {
     $email = $this->ask('New administrator email');

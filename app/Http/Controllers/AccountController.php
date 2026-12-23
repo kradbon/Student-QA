@@ -63,12 +63,13 @@ class AccountController extends Controller
                 $account->forceFill(['status' => 'closed', 'email' => Str::uuid().'@deleted.invalid', 'email_verified_at' => null,
                     'name' => __('messages.deleted_user'), 'avatar_path' => null, 'password' => Str::random(60), 'remember_token' => null,
                     'public_profile' => false, 'email_challenge' => false, 'mention_alerts' => false, 'topic_alerts' => false])->save();
+                DB::table('upload_contents')->where('user_id', $account->id)->delete();
                 $account->audit('closed');
             });
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
-            if ($avatar && preg_match('~^avatars/[a-zA-Z0-9]+\\.[a-zA-Z0-9]+$~D', $avatar)) {
+            if (! config('filesystems.database_uploads') && $avatar && preg_match('~^avatars/[a-zA-Z0-9]+\\.[a-zA-Z0-9]+$~D', $avatar)) {
                 Storage::disk('public')->delete($avatar);
             }
 

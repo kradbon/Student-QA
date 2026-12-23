@@ -69,6 +69,7 @@ try {
         'DB_HOST' => '127.0.0.1', 'DB_PORT' => $port, 'DB_USERNAME' => 'root', 'DB_PASSWORD' => $password,
         'DB_DATABASE' => $db, 'APEX_MYSQL_DATA' => $data, 'SESSION_DRIVER' => 'array', 'CACHE_STORE' => 'array',
         'QUEUE_CONNECTION' => 'sync', 'MAIL_MAILER' => 'array', 'BCRYPT_ROUNDS' => '4', 'LOG_CHANNEL' => 'stderr',
+        'APEX_DEMO_ACCOUNTS' => 'false', 'APEX_DATABASE_UPLOADS' => 'true',
     ];
     $run = new Process([PHP_BINARY, __DIR__.'/scenarios.php'], null, $env);
     $run->mustRun();
@@ -76,6 +77,15 @@ try {
     if (! str_ends_with(trim($run->getOutput()), 'Scenarios passed.')) {
         throw new RuntimeException('Scenarios did not finish. '.substr($run->getErrorOutput(), 0, 1500));
     }
+
+    $release = array_replace($env, [
+        'APP_ENV' => 'production', 'APP_URL' => 'https://apex.example.test', 'SESSION_SECURE_COOKIE' => 'true',
+        'SESSION_DRIVER' => 'database', 'CACHE_STORE' => 'database',
+    ]);
+    foreach (['apex:initialize', 'apex:preflight'] as $command) {
+        (new Process([PHP_BINARY, 'artisan', $command, '--no-interaction'], null, $release))->mustRun();
+    }
+    echo "Production initialization and preflight passed.\n";
 
     $client = ['--no-defaults', '--no-login-paths', '--protocol=TCP', '--host=127.0.0.1', '--port='.$port,
         '--user=root', '--default-character-set=utf8mb4'];

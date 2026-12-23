@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\PlatformSettingsController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\AnswerController;
 use App\Http\Controllers\AtlasController;
+use App\Http\Controllers\AvatarController;
 use App\Http\Controllers\AttachmentController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RecoveryController;
@@ -28,6 +29,8 @@ use App\Http\Controllers\StudyController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/storage/avatars/{filename}', AvatarController::class)
+    ->where('filename', '[a-zA-Z0-9]{40}\.(jpg|jpeg|png|webp)')->withoutMiddleware('web');
 Route::get('/ready', ReadinessController::class)
     ->withoutMiddleware('web')->name('ready');
 Route::get('/', LandingController::class)->name('home');

@@ -92,7 +92,7 @@ class QuestionController extends Controller
         return view('questions.form', [
             'question' => new Question,
             'categories' => Category::where('is_active', true)->orderBy('name')->get(),
-            'uploadMaxMb' => $settings->get('upload_max_mb', '5'),
+            'uploadMaxMb' => $settings->uploadMaxMb(),
         ]);
     }
 
@@ -166,7 +166,7 @@ class QuestionController extends Controller
         return view('questions.form', [
             'question' => $question,
             'categories' => Category::where('is_active', true)->orderBy('name')->get(),
-            'uploadMaxMb' => $settings->get('upload_max_mb', '5'),
+            'uploadMaxMb' => $settings->uploadMaxMb(),
         ]);
     }
 

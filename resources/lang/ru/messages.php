@@ -32,6 +32,7 @@ return [
     'answers' => 'Ответы', 'by' => 'автор:', 'views' => 'просмотров', 'no_questions' => 'Вопросы не найдены', 'no_questions_help' => 'Попробуйте другой запрос или категорию.',
     'edit_question' => 'Изменить вопрос', 'question_help' => 'Сформулируйте вопрос ясно и добавьте достаточно деталей.', 'question_title' => 'Заголовок', 'details' => 'Описание',
     'possible_duplicates' => 'Похожие вопросы', 'category' => 'Категория', 'choose_category' => 'Выберите категорию', 'attachments' => 'Вложения',
+    'attachment_total' => 'Общий размер вложений не должен превышать 4 МБ.',
     'attachment_help' => 'До 3 файлов, каждый до :max МБ: JPG, PNG, PDF, TXT, DOC, DOCX или ZIP.', 'cancel' => 'Отмена', 'save_changes' => 'Сохранить изменения',
     'submit_question' => 'Отправить на проверку', 'question_status' => 'Статус', 'status_pending' => 'На проверке', 'status_published' => 'Опубликован',
     'status_rejected' => 'Отклонён', 'status_closed' => 'Закрыт', 'accepted_answer' => 'Принятый ответ', 'upvote' => '▲ Голос', 'downvote' => '▼ Голос',

@@ -24,12 +24,10 @@ class AnswerController extends Controller
     {
         abort_unless($request->user()->isRole('student') && $question->status === 'published', 403);
         abort_if($question->user_id === $request->user()->id, 403);
-        $uploadMaxKb = max(1024, min(20480, (int) $settings->get('upload_max_mb', '5') * 1024));
         $data = $request->validate([
             'submission_key' => ['sometimes', 'uuid'],
             'body' => ['required', 'string', 'min:10', 'max:20000'],
-            'attachments' => ['sometimes', 'array', 'max:3'],
-            'attachments.*' => ['file', 'mimes:jpg,jpeg,png,pdf,txt,doc,docx,zip', 'extensions:jpg,jpeg,png,pdf,txt,doc,docx,zip', 'max:'.$uploadMaxKb],
+            ...PostAttachments::rules($settings),
         ]);
 
         $answer = DB::transaction(function () use ($request, $question, $data): Answer {
